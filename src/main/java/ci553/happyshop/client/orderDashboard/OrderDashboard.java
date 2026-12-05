@@ -20,6 +20,7 @@ import java.util.TreeMap;
  * The orderMap data is received from the OrderHub, which this dashboard observes.
  */
 public class OrderDashboard {
+    private Stage window; // the window showing this dashboard
     private final int WIDTH = UIStyle.orderDashBoardWinWidth;
     private final int HEIGHT = UIStyle.orderDashBoardWinHeight;
 
@@ -41,7 +42,7 @@ public class OrderDashboard {
         vbox.setStyle(UIStyle. rootStyleGray);
 
         Scene scene = new Scene(vbox, WIDTH, HEIGHT);
-        Stage window = new Stage();
+        window = new Stage();
         window.setScene(scene);
         window.setTitle("🛒Order Dashboard");
 
@@ -54,6 +55,11 @@ public class OrderDashboard {
      * Registers this OrderDashboard instance with the OrderHub.
      * This allows the OrderDashboard to receive updates on order state changes.
      */
+    // The window of this dashboard, so the Control Centre can arrange or close it
+    public Stage getWindow() {
+        return window;
+    }
+
     public void registerWithOrderHub(){
         OrderHub orderHub = OrderHub.getOrderHub();
         orderHub.registerOrderDashboard(this);
