@@ -11,8 +11,7 @@ After opening the project in IntelliJ:
 
 ## 🚀 Running the System
 
-- Run `Launcher` each time you want to start the system. The **Control Centre** window opens: click **Demo setup**
-  to open one screen of each role, or open screens individually.
+- Run `Launcher` each time you want to start the system. Use the sidebar to switch between screens.
 - Extra Notes:
   If the database throws exceptions following a **branch switch** or when running on a **new machine**,
   run `SetDatabase` again to recreate a clean database.
@@ -27,10 +26,12 @@ see the comment in Launcher.java for details.
 - **Stock shortage handling** – at checkout, products with insufficient stock are removed from the trolley and the customer is told in the `RemoveProductNotifier` window (closed on Cancel or a successful checkout).
 - **Bug fix** – the trolley now stores copies of products, so adding the same search result twice no longer shares/double-counts one object.
 - **Build fix** – removed a stray compile-scope `junit-jupiter-api 6.1.3` dependency that broke `mvn test`.
-- **Control Centre (new home screen)** – instead of opening 9 overlapping windows at start-up, `Launcher` now opens one
-  Control Centre window with a built-in "How to use" guide. Open any number of Customer / Picker / Order Dashboard /
-  Warehouse screens from it, use **Demo setup** (one of each), **Arrange** (tile windows neatly), **Close all**, and
-  **Shut down** (replaces the separate Emergency Exit window). Screens are numbered (`#1`, `#2`) and get live data as soon as they open.
+- **Single main window** – instead of opening 9 overlapping windows at start-up, `Launcher` opens one window with a
+  navigation sidebar (Home, Customer, Order Dashboard, Order Picker, Warehouse, Shut down). The Home page explains each
+  screen and how an order flows through the system. All screens share the same live data.
+- **Consistent, cleaner look** – all screens use one stylesheet (`src/main/resources/happyshop.css`): card layout,
+  aligned forms, monospace receipts/order lists. Dialogs (stock removal, warehouse history/errors) open on top of the
+  main window. Each client can still be run on its own via `CustomerClient`, `PickerClient`, etc.
 - New unit tests: `OrganizedTrolleyTest`, `OrganizedCustomerModelTest`.
 
 Command line (JDK 25): `mvn test` and `mvn javafx:run`.
