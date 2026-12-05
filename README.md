@@ -17,6 +17,14 @@ After opening the project in IntelliJ:
   run `SetDatabase` again to recreate a clean database.
 
 
+## 💻 Running on another computer (without IntelliJ)
+1. Install **JDK 25** (e.g. Eclipse Temurin 25) and set `JAVA_HOME` to it.
+2. Unzip the project, then double-click **`run.bat`** (or run `mvnw.cmd javafx:run`).
+   The first run needs internet: the Maven wrapper downloads Maven and the libraries automatically.
+3. If the database throws exceptions, run `SetDatabase` once (in IntelliJ: `systemSetup` package) to reset it.
+
+Tests: `mvnw.cmd test`
+
 ## ⚠️ JavaFX Warning:  
 If IntelliJ shows a harmless JavaFX native‑access warning during development,
 see the comment in Launcher.java for details.
