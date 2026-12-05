@@ -2,7 +2,6 @@ package ci553.happyshop.client;
 
 import ci553.happyshop.client.customer.*;
 
-import ci553.happyshop.client.emergency.EmergencyExit;
 import ci553.happyshop.client.orderDashboard.OrderDashboard;
 import ci553.happyshop.client.picker.PickerController;
 import ci553.happyshop.client.picker.PickerModel;
@@ -14,13 +13,18 @@ import ci553.happyshop.storageAccess.DatabaseRW;
 import ci553.happyshop.storageAccess.DatabaseRWCreator;
 import javafx.application.Application;
 import javafx.stage.Stage;
+import javafx.stage.WindowEvent;
+
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.function.Supplier;
 
 /**
- * The main JavaFX application class. This class can be executed directly
- * and starts all HappyShop clients (UIs).
+ * The main JavaFX application class. This class can be executed directly.
  *
- * It launches the standalone clients (Customer, Picker, Order_Dashboard,
- * Warehouse, EmergencyExit) and links them into a fully working system.
+ * At start-up it opens a single Control Centre window. From there the user opens the
+ * clients (Customer, Picker, Order_Dashboard, Warehouse) on demand; this class knows how
+ * to build each client and link it into the fully working system.
  *
  * It also performs essential setup tasks, such as initializing the
  * order map in OrderHub and registering observers.
@@ -39,34 +43,24 @@ public class Main extends Application {
 
     /**
      * Starts the system:
-     * Multiple instances of the same client type run simultaneously —
-     * for example, two Customer UIs, two Picker UIs, and two Warehouse UIs.
+     * loads the existing orders into OrderHub, then shows the Control Centre.
      *
-     * This simulates a multi-user environment where many users with different roles — including multiple users
-     * in the same role — working concurrently on shared data.
+     * Any number of clients of each type can be opened from the Control Centre, so a
+     * multi-user environment (several users, including several in the same role, working
+     * concurrently on shared data) can still be simulated, without opening every window at once.
      */
     @Override
     public void start(Stage window) {
-        startCustomerClient();
-        startPickerClient();
-        startOrderDashboard();
-
-        startCustomerClient();
-        startPickerClient();
-        startOrderDashboard();
-
-        startWarehouseClient();
-        startWarehouseClient();
-
-        // Initializes the order map for the OrderHub.
-        // Must be called after starting observer clients (Order_Dashboard and Picker clients)
-        // so they receive updates.
+        // Load existing orders first; observers opened later are given the current state when they open.
         initializeOrderMap();
 
-        startEmergencyExit();
+        Map<ControlCentre.Role, Supplier<Stage>> openers = new EnumMap<>(ControlCentre.Role.class);
+        openers.put(ControlCentre.Role.CUSTOMER, this::startCustomerClient);
+        openers.put(ControlCentre.Role.PICKER, this::startPickerClient);
+        openers.put(ControlCentre.Role.DASHBOARD, this::startOrderDashboard);
+        openers.put(ControlCentre.Role.WAREHOUSE, this::startWarehouseClient);
 
-        // Note: You may temporarily comment out duplicate UIs to create more screen space,
-        // but the system should still correctly synchronise data across clients.
+        new ControlCentre(window, openers).show();
     }
 
     /** The customer GUI -search prodduct, add to trolley, cancel/submit trolley, view receipt.
@@ -82,7 +76,7 @@ public class Main extends Application {
      * Also creates the RemoveProductNotifier, which tracks the position of the Customer View
      * and is triggered by the Customer Model when needed (used by the extension helper).
      */
-    private void startCustomerClient(){
+    private Stage startCustomerClient(){
 
         DatabaseRW databaseRW = DatabaseRWCreator.createDatabaseRW();
 
@@ -93,12 +87,15 @@ public class Main extends Application {
         cusView.cusController = cusController;
         cusController.cusModel = cusModel;
         cusModel.cusView = cusView;
-        cusView.start(new Stage());
+        Stage stage = new Stage();
+        cusView.start(stage);
 
         // Handling Stock Shortages at Checkout: notifier window shown when products are removed
         RemoveProductNotifier removeProductNotifier = new RemoveProductNotifier();
         removeProductNotifier.cusView = cusView;
         cusModel.removeProductNotifier = removeProductNotifier;
+        stage.addEventHandler(WindowEvent.WINDOW_HIDDEN, e -> removeProductNotifier.closeNotifierWindow());
+        return stage;
     }
 
     /** The picker GUI, - for staff to pack customer's order,
@@ -109,7 +106,7 @@ public class Main extends Application {
      *
      * Also registers the PickerModel with the OrderHub to receive order notifications.
      */
-    private void startPickerClient(){
+    private Stage startPickerClient(){
         PickerModel pickerModel = new PickerModel();
         PickerView pickerView = new PickerView();
         PickerController pickerController = new PickerController();
@@ -117,15 +114,27 @@ public class Main extends Application {
         pickerController.pickerModel = pickerModel;
         pickerModel.pickerView = pickerView;
         pickerModel.registerWithOrderHub();
-        pickerView.start(new Stage());
+        Stage stage = new Stage();
+        pickerView.start(stage);
+
+        OrderHub orderHub = OrderHub.getOrderHub();
+        orderHub.notifyPickerModels(); // show the current orders straight away
+        stage.addEventHandler(WindowEvent.WINDOW_HIDDEN, e -> orderHub.unregisterPickerModel(pickerModel));
+        return stage;
     }
 
     //The OrderDashboard GUI - for customer to track their order's state(Ordered, Progressing, Collected)
     //This client is simple and does not follow the MVC pattern, as it only registers with the OrderHub
     //to receive order status notifications. All logic is handled internally within the OrderDashboard.
-    private void startOrderDashboard(){
+    private Stage startOrderDashboard(){
         OrderDashboard orderDashboard = new OrderDashboard();
         orderDashboard.registerWithOrderHub();
+
+        OrderHub orderHub = OrderHub.getOrderHub();
+        orderHub.notifyOrderDashboards(); // show the current orders straight away
+        Stage stage = orderDashboard.getWindow();
+        stage.addEventHandler(WindowEvent.WINDOW_HIDDEN, e -> orderHub.unregisterOrderDashboard(orderDashboard));
+        return stage;
     }
 
     //initialize the orderMap<orderId, orderState> for OrderHub during system startup
@@ -145,7 +154,7 @@ public class Main extends Application {
      * which track the position of the Warehouse window and are triggered by the Model when needed.
      * These components are linked after launching the Warehouse interface.
      */
-    private void startWarehouseClient(){
+    private Stage startWarehouseClient(){
         DatabaseRW databaseRW = DatabaseRWCreator.createDatabaseRW();
         WarehouseView view = new WarehouseView();
         WarehouseController controller = new WarehouseController();
@@ -155,7 +164,8 @@ public class Main extends Application {
         view.controller = controller;
         controller.model = model;
         model.view = view;
-        view.start(new Stage());
+        Stage stage = new Stage();
+        view.start(stage);
 
         //create dependent views that need window info
         HistoryWindow historyWindow = new HistoryWindow();
@@ -166,12 +176,11 @@ public class Main extends Application {
         model.alertSimulator = alertSimulator;
         historyWindow.warehouseView = view;
         alertSimulator.warehouseView = view;
+        return stage;
     }
 
-    //starts the EmergencyExit GUI, - used to close the entire application immediatelly
-    private void startEmergencyExit(){
-        EmergencyExit.getEmergencyExit();
-    }
+    // Note: the separate EmergencyExit window is no longer opened at start-up;
+    // the Control Centre's "Shut down" button (or closing the Control Centre) replaces it.
 }
 
 

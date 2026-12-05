@@ -110,6 +110,16 @@ public class OrderHub  {
         }
     }
 
+    //Unregisters an OrderDashboard (e.g. when its window is closed) so it no longer receives updates.
+    public void unregisterOrderDashboard(OrderDashboard orderDashboard){
+        orderDashboardList.remove(orderDashboard);
+    }
+
+    //Unregisters a PickerModel (e.g. when its window is closed) so it no longer receives updates.
+    public void unregisterPickerModel(PickerModel pickerModel){
+        pickerModelList.remove(pickerModel);
+    }
+
     //Registers a PickerModel.
     public void registerPickerModel(PickerModel pickerModel){
         pickerModelList.add(pickerModel);
