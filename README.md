@@ -21,6 +21,15 @@ After opening the project in IntelliJ:
 If IntelliJ shows a harmless JavaFX native‑access warning during development,
 see the comment in Launcher.java for details.
 
+## ✨ Improvements in this fork
+- **Organised trolley** – `OrganizedTrolley` merges duplicate products (combining quantities) and keeps them sorted by product ID. Selected via the `createTrolley()` factory method overridden in `OrganizedCustomerModel`.
+- **Stock shortage handling** – at checkout, products with insufficient stock are removed from the trolley and the customer is told in the `RemoveProductNotifier` window (closed on Cancel or a successful checkout).
+- **Bug fix** – the trolley now stores copies of products, so adding the same search result twice no longer shares/double-counts one object.
+- **Build fix** – removed a stray compile-scope `junit-jupiter-api 6.1.3` dependency that broke `mvn test`.
+- New unit tests: `OrganizedTrolleyTest`, `OrganizedCustomerModelTest`.
+
+Command line (JDK 25): `mvn test` and `mvn javafx:run`.
+
 ## 📌 Summary
 - JavaFX project
 - Developed in IntelliJ with Maven
