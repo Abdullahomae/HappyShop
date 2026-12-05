@@ -66,6 +66,33 @@ public class Trolley {
         return products;
     }
 
+    /**
+     * Finds the product with the given ID in the trolley.
+     * @param productId the product ID to look for
+     * @return the first matching product, or null if it is not in the trolley
+     */
+    public Product findProduct(String productId) {
+        for (Product p : products) {
+            if (p.getProductId().equals(productId)) {
+                return p;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Removes every product with the given ID from the trolley.
+     * @param productId the product ID to remove
+     * @return true if at least one product was removed
+     */
+    public boolean removeProduct(String productId) {
+        return products.removeIf(p -> p.getProductId().equals(productId));
+    }
+
+    public boolean isEmpty() {
+        return products.isEmpty();
+    }
+
     public void clear() {
         products.clear();
     }
