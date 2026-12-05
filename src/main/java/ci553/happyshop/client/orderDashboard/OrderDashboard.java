@@ -3,11 +3,13 @@ package ci553.happyshop.client.orderDashboard;
 import ci553.happyshop.orderManagement.OrderHub;
 import ci553.happyshop.orderManagement.OrderState;
 import ci553.happyshop.utility.UIStyle;
-import ci553.happyshop.utility.WinPosManager;
 import javafx.geometry.Pos;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
@@ -20,34 +22,46 @@ import java.util.TreeMap;
  * The orderMap data is received from the OrderHub, which this dashboard observes.
  */
 public class OrderDashboard {
-    private Stage window; // the window showing this dashboard
     private final int WIDTH = UIStyle.orderDashBoardWinWidth;
     private final int HEIGHT = UIStyle.orderDashBoardWinHeight;
 
     // Map of order IDs to their current states, received from OrderHub
     private static final TreeMap<Integer, OrderState> orderMap = new TreeMap<>();
     private final TextArea taOrderMap; //area to show orderMap on the GUI
+    private final StackPane root;      //root of this screen, can be placed inside any window
 
      //Constructor initializes the UI, a title Label, and a TextArea for displaying the orderMap.
     public OrderDashboard() {
-        Label laTitle = new Label("Order_ID,  Status");
-        laTitle.setStyle(UIStyle.labelTitleStyle);
+        Label laTitle = new Label("Order status");
+        laTitle.getStyleClass().add("card-title");
+        Label laHint = new Label("Updates live: Ordered → Progressing → Collected");
+        laHint.getStyleClass().add("muted");
 
         taOrderMap = new TextArea();
         taOrderMap.setEditable(false);
-        taOrderMap.setStyle(UIStyle.textFieldStyle);
+        taOrderMap.getStyleClass().add("mono");
+        VBox.setVgrow(taOrderMap, Priority.ALWAYS);
 
-        VBox vbox = new VBox(10,laTitle, taOrderMap);
-        vbox.setAlignment(Pos.TOP_CENTER);
-        vbox.setStyle(UIStyle. rootStyleGray);
+        VBox card = new VBox(14, new VBox(4, laTitle, laHint), taOrderMap);
+        card.getStyleClass().add("card");
+        card.setMaxWidth(520);
 
-        Scene scene = new Scene(vbox, WIDTH, HEIGHT);
-        window = new Stage();
+        root = new StackPane(card);
+        root.setAlignment(Pos.TOP_CENTER);
+        root.getStyleClass().add("page");
+    }
+
+    /** The root of this screen, so it can be placed inside the main application window. */
+    public Parent getRoot() {
+        return root;
+    }
+
+    /** Shows the dashboard in its own window (used when the dashboard client runs standalone). */
+    public void start(Stage window) {
+        Scene scene = new Scene(root, WIDTH, HEIGHT);
+        UIStyle.applyTheme(scene);
         window.setScene(scene);
-        window.setTitle("🛒Order Dashboard");
-
-        // Registers the window's position with WinPosManager.
-        WinPosManager.registerWindow(window,WIDTH,HEIGHT); //calculate position x and y for this window
+        window.setTitle("HappyShop – Order Dashboard");
         window.show();
     }
 
@@ -55,11 +69,6 @@ public class OrderDashboard {
      * Registers this OrderDashboard instance with the OrderHub.
      * This allows the OrderDashboard to receive updates on order state changes.
      */
-    // The window of this dashboard, so the Control Centre can arrange or close it
-    public Stage getWindow() {
-        return window;
-    }
-
     public void registerWithOrderHub(){
         OrderHub orderHub = OrderHub.getOrderHub();
         orderHub.registerOrderDashboard(this);

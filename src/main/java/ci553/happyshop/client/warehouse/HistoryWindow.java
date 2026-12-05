@@ -32,11 +32,13 @@ public class HistoryWindow {
     private  void createScene() {
         // a TextArea to show stock management history
         taHistory = new TextArea();
-        taHistory.setPrefSize(150,150);
         taHistory.setEditable(false);
-        taHistory.setStyle(UIStyle.textFieldStyle);
+        taHistory.setWrapText(true);
+        VBox.setVgrow(taHistory, javafx.scene.layout.Priority.ALWAYS);
         VBox vbHistory = new VBox(taHistory);
+        vbHistory.getStyleClass().add("dialog-root");
         scene = new Scene(vbHistory,WIDTH,HEIGHT);
+        UIStyle.applyTheme(scene);
     }
 
     // Create the window only when needed (i.e., when the window is not created or closed by user but we need it again)
@@ -46,14 +48,17 @@ public class HistoryWindow {
         }
 
         window = new Stage();
+        if (warehouseView.getWindow() != null) {
+            window.initOwner(warehouseView.getWindow()); // stays on top of, and minimises with, the main window
+        }
         window.setScene(scene);
-        window.setTitle("\uD83C\uDFEC Warehouse Management History"); // for icon 🏬
-        window.show();
-        //get the bounds of warehouse window which trigers the history window
-        //so that we can put the history window next to the warehouse window
+        window.setTitle("Warehouse history");
+        //get the bounds of the warehouse screen which triggers the history window
+        //so that we can put the history window in its top-right corner
         WindowBounds bounds = warehouseView.getWindowBounds();
-        window.setX(bounds.x + bounds.width - 20);
-        window.setY(bounds.y); // align vertically
+        window.setX(bounds.x + bounds.width - WIDTH - 24);
+        window.setY(bounds.y + 24);
+        window.show();
     }
 
     public  void showManageHistory(ArrayList<String> history){

@@ -13,18 +13,13 @@ import ci553.happyshop.storageAccess.DatabaseRW;
 import ci553.happyshop.storageAccess.DatabaseRWCreator;
 import javafx.application.Application;
 import javafx.stage.Stage;
-import javafx.stage.WindowEvent;
-
-import java.util.EnumMap;
-import java.util.Map;
-import java.util.function.Supplier;
+import javafx.scene.Parent;
 
 /**
  * The main JavaFX application class. This class can be executed directly.
  *
- * At start-up it opens a single Control Centre window. From there the user opens the
- * clients (Customer, Picker, Order_Dashboard, Warehouse) on demand; this class knows how
- * to build each client and link it into the fully working system.
+ * At start-up it builds the clients (Customer, Picker, Order_Dashboard, Warehouse), links
+ * them into a fully working system, and shows them as pages of a single MainWindow.
  *
  * It also performs essential setup tasks, such as initializing the
  * order map in OrderHub and registering observers.
@@ -43,24 +38,26 @@ public class Main extends Application {
 
     /**
      * Starts the system:
-     * loads the existing orders into OrderHub, then shows the Control Centre.
+     * builds every client (Customer, Picker, Order Dashboard, Warehouse) and shows them
+     * as pages of one main window with a navigation sidebar.
      *
-     * Any number of clients of each type can be opened from the Control Centre, so a
-     * multi-user environment (several users, including several in the same role, working
-     * concurrently on shared data) can still be simulated, without opening every window at once.
+     * All pages share the same data (database and OrderHub), so an order placed on the
+     * Customer page appears immediately on the Picker and Order Dashboard pages.
      */
     @Override
     public void start(Stage window) {
-        // Load existing orders first; observers opened later are given the current state when they open.
+        MainWindow mainWindow = new MainWindow(window);
+        mainWindow.addPage(MainWindow.Page.CUSTOMER, startCustomerClient());
+        mainWindow.addPage(MainWindow.Page.PICKER, startPickerClient());
+        mainWindow.addPage(MainWindow.Page.DASHBOARD, startOrderDashboard());
+        mainWindow.addPage(MainWindow.Page.WAREHOUSE, startWarehouseClient());
+
+        // Initializes the order map for the OrderHub.
+        // Must be called after starting observer clients (Order_Dashboard and Picker clients)
+        // so they receive updates.
         initializeOrderMap();
 
-        Map<ControlCentre.Role, Supplier<Stage>> openers = new EnumMap<>(ControlCentre.Role.class);
-        openers.put(ControlCentre.Role.CUSTOMER, this::startCustomerClient);
-        openers.put(ControlCentre.Role.PICKER, this::startPickerClient);
-        openers.put(ControlCentre.Role.DASHBOARD, this::startOrderDashboard);
-        openers.put(ControlCentre.Role.WAREHOUSE, this::startWarehouseClient);
-
-        new ControlCentre(window, openers).show();
+        mainWindow.show();
     }
 
     /** The customer GUI -search prodduct, add to trolley, cancel/submit trolley, view receipt.
@@ -76,7 +73,7 @@ public class Main extends Application {
      * Also creates the RemoveProductNotifier, which tracks the position of the Customer View
      * and is triggered by the Customer Model when needed (used by the extension helper).
      */
-    private Stage startCustomerClient(){
+    private Parent startCustomerClient(){
 
         DatabaseRW databaseRW = DatabaseRWCreator.createDatabaseRW();
 
@@ -87,15 +84,13 @@ public class Main extends Application {
         cusView.cusController = cusController;
         cusController.cusModel = cusModel;
         cusModel.cusView = cusView;
-        Stage stage = new Stage();
-        cusView.start(stage);
+        Parent root = cusView.createRoot();
 
         // Handling Stock Shortages at Checkout: notifier window shown when products are removed
         RemoveProductNotifier removeProductNotifier = new RemoveProductNotifier();
         removeProductNotifier.cusView = cusView;
         cusModel.removeProductNotifier = removeProductNotifier;
-        stage.addEventHandler(WindowEvent.WINDOW_HIDDEN, e -> removeProductNotifier.closeNotifierWindow());
-        return stage;
+        return root;
     }
 
     /** The picker GUI, - for staff to pack customer's order,
@@ -106,7 +101,7 @@ public class Main extends Application {
      *
      * Also registers the PickerModel with the OrderHub to receive order notifications.
      */
-    private Stage startPickerClient(){
+    private Parent startPickerClient(){
         PickerModel pickerModel = new PickerModel();
         PickerView pickerView = new PickerView();
         PickerController pickerController = new PickerController();
@@ -114,27 +109,16 @@ public class Main extends Application {
         pickerController.pickerModel = pickerModel;
         pickerModel.pickerView = pickerView;
         pickerModel.registerWithOrderHub();
-        Stage stage = new Stage();
-        pickerView.start(stage);
-
-        OrderHub orderHub = OrderHub.getOrderHub();
-        orderHub.notifyPickerModels(); // show the current orders straight away
-        stage.addEventHandler(WindowEvent.WINDOW_HIDDEN, e -> orderHub.unregisterPickerModel(pickerModel));
-        return stage;
+        return pickerView.createRoot();
     }
 
     //The OrderDashboard GUI - for customer to track their order's state(Ordered, Progressing, Collected)
     //This client is simple and does not follow the MVC pattern, as it only registers with the OrderHub
     //to receive order status notifications. All logic is handled internally within the OrderDashboard.
-    private Stage startOrderDashboard(){
+    private Parent startOrderDashboard(){
         OrderDashboard orderDashboard = new OrderDashboard();
         orderDashboard.registerWithOrderHub();
-
-        OrderHub orderHub = OrderHub.getOrderHub();
-        orderHub.notifyOrderDashboards(); // show the current orders straight away
-        Stage stage = orderDashboard.getWindow();
-        stage.addEventHandler(WindowEvent.WINDOW_HIDDEN, e -> orderHub.unregisterOrderDashboard(orderDashboard));
-        return stage;
+        return orderDashboard.getRoot();
     }
 
     //initialize the orderMap<orderId, orderState> for OrderHub during system startup
@@ -154,7 +138,7 @@ public class Main extends Application {
      * which track the position of the Warehouse window and are triggered by the Model when needed.
      * These components are linked after launching the Warehouse interface.
      */
-    private Stage startWarehouseClient(){
+    private Parent startWarehouseClient(){
         DatabaseRW databaseRW = DatabaseRWCreator.createDatabaseRW();
         WarehouseView view = new WarehouseView();
         WarehouseController controller = new WarehouseController();
@@ -164,8 +148,7 @@ public class Main extends Application {
         view.controller = controller;
         controller.model = model;
         model.view = view;
-        Stage stage = new Stage();
-        view.start(stage);
+        Parent root = view.createRoot();
 
         //create dependent views that need window info
         HistoryWindow historyWindow = new HistoryWindow();
@@ -176,11 +159,11 @@ public class Main extends Application {
         model.alertSimulator = alertSimulator;
         historyWindow.warehouseView = view;
         alertSimulator.warehouseView = view;
-        return stage;
+        return root;
     }
 
     // Note: the separate EmergencyExit window is no longer opened at start-up;
-    // the Control Centre's "Shut down" button (or closing the Control Centre) replaces it.
+    // the main window's "Shut down" button (or closing the main window) replaces it.
 }
 
 
