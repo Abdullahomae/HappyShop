@@ -14,15 +14,17 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
-// This class includes TODO comments in addToTrolley() and checkout()
-// indicating possible extension ideas to explore.
+// Extensions implemented: organised trolley (via the createTrolley() factory method, see
+// OrganizedCustomerModel) and removal of insufficient-stock products at checkout with a
+// RemoveProductNotifier message window.
 public class CustomerModel {
     public CustomerView cusView; //part of MVC
     private DatabaseRW databaseRW; //Interface type, not specific implementation
                                   //Benefits: Flexibility: Easily change the database implementation.
 
     private Product searchResult =null; // product found from search
-    private Trolley trolley =  new Trolley(); // holds the products currently in the customer's trolley
+    private final Trolley trolley; // holds the products currently in the customer's trolley, created by createTrolley()
+    public RemoveProductNotifier removeProductNotifier; // optional: notifies the customer when products are removed at checkout
 
     // Data passed to CustomerView for UI updates (including search, trolley and receipt page)
     private String searchResultImageName = "imageHolder.jpg";
@@ -43,6 +45,16 @@ public class CustomerModel {
     // Dependency Injection via constructor
     public CustomerModel(DatabaseRW databaseRW){
         this.databaseRW = databaseRW;
+        this.trolley = createTrolley();
+    }
+
+    /**
+     * Factory method that decides which kind of Trolley this model uses.
+     * Subclasses (e.g. OrganizedCustomerModel) override it to change trolley behaviour
+     * without modifying this class.
+     */
+    protected Trolley createTrolley() {
+        return new Trolley();
     }
 
     //SELECT productID, description, image, unitPrice,inStock quantity
@@ -75,10 +87,14 @@ public class CustomerModel {
 
     void addToTrolley(){
         if(searchResult != null){
-            // Add the selected product to the trolley.
-            // Currently this simply appends the product to the end of the list.
-            // TODO: Improve the organisation of the trolley (see class Trolley).
-            trolley.addProduct(searchResult);
+            // Add a copy of the selected product (quantity 1) to the trolley.
+            // A copy is used so the trolley never shares the same object with the search result:
+            // otherwise changing the quantity of one trolley entry would silently change others.
+            // How the trolley is organised (append vs merge & sort) depends on the Trolley
+            // created by createTrolley().
+            trolley.addProduct(new Product(searchResult.getProductId(), searchResult.getProductDescription(),
+                    searchResult.getProductImageName(), searchResult.getUnitPrice(),
+                    1, searchResult.getStockQuantity()));
             // Build a formatted string so the trolley contents can be displayed in the UI
             trolleyContentsText = ProductListFormatter.buildString(trolley.getProducts());
         }
@@ -108,6 +124,7 @@ public class CustomerModel {
                 trolleyContentsText ="";
                 searchResult = null;
                 searchResultProductText ="Thank you for shopping with us.";
+                closeRemoveProductNotifier(); // a previous removal message is no longer relevant
                 receiptContentsText = String.format(
                         "Order_ID: %s\nOrdered_Date_Time: %s\n%s",
                         theOrder.getOrderId(),
@@ -126,13 +143,24 @@ public class CustomerModel {
                 }
                 searchResult =null;
 
-                //TODO
-                // Add the following logic here:
-                // 1. Remove products with insufficient stock from the trolley.
-                // 2. Trigger a message window to notify the customer about the insufficient stock, rather than directly changing displayLaSearchResult.
-                //You can use the provided RemoveProductNotifier class and its showRemovalMsg method for this purpose.
-                //remember close the message window where appropriate (using method closeNotifierWindow() of RemoveProductNotifier class)
-                searchResultProductText = "Checkout failed due to insufficient stock for the following products:\n" + errorMsg.toString();
+                // 1. Remove products with insufficient stock from the trolley,
+                //    so the customer can check out the rest or re-add up to the available quantity.
+                for (Product p : insufficientProducts) {
+                    trolley.removeProduct(p.getProductId());
+                }
+                trolleyContentsText = trolley.isEmpty()
+                        ? "Your trolley is empty"
+                        : ProductListFormatter.buildString(trolley.getProducts());
+
+                // 2. Notify the customer in a separate message window (if one is available)
+                String removalMsg = "The following products were removed from your trolley " +
+                        "due to insufficient stock:\n" + errorMsg;
+                if (removeProductNotifier != null) {
+                    removeProductNotifier.showRemovalMsg(removalMsg);
+                    searchResultProductText = "Some products were removed from your trolley (insufficient stock).";
+                } else {
+                    searchResultProductText = removalMsg; // fallback when no notifier window is wired up
+                }
                 System.out.println("stock is not enough");
             }
         }
@@ -166,7 +194,23 @@ public class CustomerModel {
     void cancel(){
         trolley.clear();
         trolleyContentsText ="";
+        closeRemoveProductNotifier();
         updateView();
+    }
+
+    private void closeRemoveProductNotifier() {
+        if (removeProductNotifier != null) {
+            removeProductNotifier.closeNotifierWindow();
+        }
+    }
+
+    // for test
+    String getSearchResultProductText() {
+        return searchResultProductText;
+    }
+
+    String getTrolleyContentsText() {
+        return trolleyContentsText;
     }
     void closeReceipt(){
         receiptContentsText ="";

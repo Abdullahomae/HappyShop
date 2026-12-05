@@ -11,15 +11,38 @@ After opening the project in IntelliJ:
 
 ## 🚀 Running the System
 
-- Run `Launcher` each time you want to start the system.
+- Run `Launcher` each time you want to start the system. Use the sidebar to switch between screens.
 - Extra Notes:
   If the database throws exceptions following a **branch switch** or when running on a **new machine**,
   run `SetDatabase` again to recreate a clean database.
 
 
+## 💻 Running on another computer (without IntelliJ)
+1. Install **JDK 25** (e.g. Eclipse Temurin 25) and set `JAVA_HOME` to it.
+2. Unzip the project, then double-click **`run.bat`** (or run `mvnw.cmd javafx:run`).
+   The first run needs internet: the Maven wrapper downloads Maven and the libraries automatically.
+3. If the database throws exceptions, run `SetDatabase` once (in IntelliJ: `systemSetup` package) to reset it.
+
+Tests: `mvnw.cmd test`
+
 ## ⚠️ JavaFX Warning:  
 If IntelliJ shows a harmless JavaFX native‑access warning during development,
 see the comment in Launcher.java for details.
+
+## ✨ Improvements in this fork
+- **Organised trolley** – `OrganizedTrolley` merges duplicate products (combining quantities) and keeps them sorted by product ID. Selected via the `createTrolley()` factory method overridden in `OrganizedCustomerModel`.
+- **Stock shortage handling** – at checkout, products with insufficient stock are removed from the trolley and the customer is told in the `RemoveProductNotifier` window (closed on Cancel or a successful checkout).
+- **Bug fix** – the trolley now stores copies of products, so adding the same search result twice no longer shares/double-counts one object.
+- **Build fix** – removed a stray compile-scope `junit-jupiter-api 6.1.3` dependency that broke `mvn test`.
+- **Single main window** – instead of opening 9 overlapping windows at start-up, `Launcher` opens one window with a
+  navigation sidebar (Home, Customer, Order Dashboard, Order Picker, Warehouse, Shut down). The Home page explains each
+  screen and how an order flows through the system. All screens share the same live data.
+- **Consistent, cleaner look** – all screens use one stylesheet (`src/main/resources/happyshop.css`): card layout,
+  aligned forms, monospace receipts/order lists. Dialogs (stock removal, warehouse history/errors) open on top of the
+  main window. Each client can still be run on its own via `CustomerClient`, `PickerClient`, etc.
+- New unit tests: `OrganizedTrolleyTest`, `OrganizedCustomerModelTest`.
+
+Command line (JDK 25): `mvn test` and `mvn javafx:run`.
 
 ## 📌 Summary
 - JavaFX project
