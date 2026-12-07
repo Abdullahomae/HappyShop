@@ -15,6 +15,7 @@ import java.util.TreeMap;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 /**
  * Use Case Testing example used in the topic:
@@ -42,6 +43,7 @@ public class UseCaseTest {
 
         //mock CustomerView cause checkOut() internally calls updateView() → cusView.update()
         CustomerView mockCusView = mock(CustomerView.class);
+        when(mockCusView.getCustomerName()).thenReturn("Test Customer");
         cusModel.cusView = mockCusView;
         // Perform checkout
         cusModel.checkOut();

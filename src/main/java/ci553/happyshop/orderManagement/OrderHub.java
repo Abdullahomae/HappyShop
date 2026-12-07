@@ -66,6 +66,8 @@ public class OrderHub  {
      * - PickerModels will be notified only of orders in the "ordered" or "progressing" states, filtering out collected orders.
      */
     private ArrayList<OrderDashboard> orderDashboardList = new ArrayList<>();
+    private final Map<Integer, String> customerNames = new java.util.concurrent.ConcurrentHashMap<>();
+               // customer name of each order (cached so dashboards do not re-read order files)
     private ArrayList<PickerModel> pickerModelList = new ArrayList<>();
 
     private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
@@ -83,10 +85,16 @@ public class OrderHub  {
     //Creates a new order using the provided list of products.
     //and also notify PickerModels and orderDashboards
     public Order newOrder(ArrayList<Product> trolley) {
+        return newOrder(trolley, "Guest");
+    }
+
+    //Creates a new order for the named customer (the name is written to the order file)
+    public Order newOrder(ArrayList<Product> trolley, String customerName) {
         int orderId = OrderCounter.generateOrderId(); //get unique orderId
         String orderedDateTime = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
         //make an Order Object: id, Ordered_state, orderedDateTime, and productsList(trolley)
-        Order theOrder = new Order(orderId,OrderState.ORDERED,orderedDateTime,trolley);
+        Order theOrder = new Order(orderId,OrderState.ORDERED,orderedDateTime,trolley,customerName);
+        customerNames.put(orderId, theOrder.getCustomerName());
 
         //write order details to file for the orderId in orderedPath (ie. orders/ordered)
         String orderDetail = theOrder.orderDetails();
@@ -107,6 +115,9 @@ public class OrderHub  {
     public void notifyOrderDashboards(){
         for(OrderDashboard dashboard : orderDashboardList){
             dashboard.setOrderMap(orderMap);
+        }
+        for (Runnable listener : orderChangeListeners) {
+            listener.run();
         }
     }
 
@@ -146,6 +157,14 @@ public class OrderHub  {
     // - Updates and relocates the corresponding order file
     // - If the order enters PROGRESSING state, sends order details to the requesting picker
     public void requestOrderStateChange(int orderId, OrderState newState, PickerModel requestingPicker) {
+        // Resuming an order that was already being picked (e.g. the system was restarted while it was in
+        // progress): its state does not change, but the picker still needs the order details to finish it.
+        if (orderMap.get(orderId) == OrderState.PROGRESSING && newState == OrderState.PROGRESSING) {
+            String orderDetail = OrderFileManager.readOrderFile(progressingPath, orderId);
+            requestingPicker.setOrderDetail(orderDetail == null || orderDetail.isEmpty()
+                    ? "No orders found for picking" : orderDetail);
+            return;
+        }
         if(orderMap.containsKey(orderId) && !orderMap.get(orderId).equals(newState)) {
             //update order state and notify all observers
             orderMap.put(orderId, newState);
@@ -153,6 +172,7 @@ public class OrderHub  {
             notifyPickerModels();
 
             applyOrderStateTransition(orderId,newState); //Updates and relocates the corresponding order file
+            orderChangeListeners.forEach(Runnable::run); // the order file is now in its new folder
 
             // Read order detail and send only to the requesting picker
             // (read AFTER the file has been updated and moved to progressingPath)
@@ -170,6 +190,124 @@ public class OrderHub  {
                requestingPicker.setOrderDetail(""); //Clear detail when order is completed
            }
         }
+    }
+
+    /** The name of the customer who placed the order ("Guest" for orders without a recorded name). */
+    public String getCustomerName(int orderId) {
+        return customerNames.computeIfAbsent(orderId, id -> {
+            String details = getOrderDetails(id);
+            if (details != null) {
+                for (String line : details.split("\\R")) {
+                    if (line.startsWith("Customer:")) {
+                        return line.substring("Customer:".length()).trim();
+                    }
+                }
+            }
+            return "Guest"; // orders created before customer names were recorded
+        });
+    }
+
+    /** One order of a customer, as shown on the Customer page ("Your orders"). */
+    public record CustomerOrder(int orderId, OrderState state, String orderedDateTime,
+                                int itemCount, double total, String details) { }
+
+    private static final java.util.regex.Pattern ITEM_QTY =
+            java.util.regex.Pattern.compile("^\\s*\\d{4}\\s+.*\\(\\s*(\\d+)\\)\\s*£.*$");
+    private static final java.util.regex.Pattern TOTAL_LINE =
+            java.util.regex.Pattern.compile("^\\s*Total\\s+£\\s*([\\d.]+)\\s*$");
+
+    /**
+     * All orders placed under the given customer name (ignoring case and extra spaces),
+     * in any state (ordered, progressing or collected), newest first.
+     */
+    public List<CustomerOrder> getOrdersOfCustomer(String customerName) {
+        String wanted = normaliseName(customerName);
+        List<CustomerOrder> orders = new ArrayList<>();
+        if (wanted.isEmpty()) {
+            return orders;
+        }
+        Map<Path, OrderState> folders = Map.of(orderedPath, OrderState.ORDERED,
+                progressingPath, OrderState.PROGRESSING, collectedPath, OrderState.COLLECTED);
+        for (Map.Entry<Path, OrderState> folder : folders.entrySet()) {
+            for (int orderId : orderIdsIn(folder.getKey())) {
+                String details = OrderFileManager.readOrderFile(folder.getKey(), orderId);
+                if (details == null) {
+                    continue;
+                }
+                String name = "Guest", ordered = "";
+                int items = 0;
+                double total = 0;
+                for (String line : details.split("\\R")) {
+                    if (line.startsWith("Customer:")) {
+                        name = line.substring("Customer:".length()).trim();
+                    } else if (line.startsWith("OrderedDateTime:")) {
+                        ordered = line.substring("OrderedDateTime:".length()).trim();
+                    }
+                    java.util.regex.Matcher item = ITEM_QTY.matcher(line);
+                    if (item.matches()) {
+                        items += Integer.parseInt(item.group(1));
+                    }
+                    java.util.regex.Matcher tot = TOTAL_LINE.matcher(line);
+                    if (tot.matches()) {
+                        total = Double.parseDouble(tot.group(1));
+                    }
+                }
+                if (normaliseName(name).equals(wanted)) {
+                    orders.add(new CustomerOrder(orderId, folder.getValue(), ordered, items, total, details));
+                }
+            }
+        }
+        orders.sort((a, b) -> Integer.compare(b.orderId(), a.orderId())); // newest first
+        return orders;
+    }
+
+    private static String normaliseName(String name) {
+        return name == null ? "" : name.trim().replaceAll("\\s+", " ").toLowerCase(java.util.Locale.ROOT);
+    }
+
+    // IDs of the order files in a folder (without printing, unlike orderIdsLoader)
+    private static List<Integer> orderIdsIn(Path dir) {
+        List<Integer> ids = new ArrayList<>();
+        if (!Files.isDirectory(dir)) {
+            return ids;
+        }
+        try (Stream<Path> files = Files.list(dir)) {
+            for (Path file : files.toList()) {
+                String fileName = file.getFileName().toString();
+                if (fileName.endsWith(".txt")) {
+                    try {
+                        ids.add(Integer.parseInt(fileName.substring(0, fileName.length() - 4)));
+                    } catch (NumberFormatException ignored) {
+                        // not an order file
+                    }
+                }
+            }
+        } catch (IOException e) {
+            System.out.println("Error reading " + dir + ", " + e.getMessage());
+        }
+        return ids;
+    }
+
+    // Listeners told whenever any order is created or changes state (e.g. the Customer page's "Your orders")
+    private final List<Runnable> orderChangeListeners = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** Registers code to run whenever an order is created or changes state (may run on a background thread). */
+    public void addOrderChangeListener(Runnable listener) {
+        orderChangeListeners.add(listener);
+    }
+
+    /**
+     * Returns the full details of an order (as stored in its order file), wherever it currently is:
+     * ordered, progressing or collected. Returns null if no file exists for the order.
+     * Used by the OrderDashboard to show the details of a selected order.
+     */
+    public String getOrderDetails(int orderId) {
+        for (Path dir : List.of(orderedPath, progressingPath, collectedPath)) {
+            if (Files.exists(dir.resolve(orderId + ".txt"))) {
+                return OrderFileManager.readOrderFile(dir, orderId);
+            }
+        }
+        return null;
     }
 
     // Handles state-specific logic after an order state change

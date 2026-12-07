@@ -1,0 +1,13 @@
+Order ID: 12 
+Customer: Aisha Patel 
+State: ORDERED 
+OrderedDateTime: 2026-12-07 10:30:00 
+ProgressingDateTime:  
+CollectedDateTime: 
+Items:
+ 0007    USB Drive          ( 5) £  34.95
+ 0008    USB2 Drive         ( 2) £  15.98
+ 0012    San USB Drive      ( 2) £  21.98
+--------------------------------------------
+ Total                               £  72.91
+

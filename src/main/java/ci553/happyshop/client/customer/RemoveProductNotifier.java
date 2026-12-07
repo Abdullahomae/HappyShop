@@ -7,7 +7,6 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
-import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -56,27 +55,25 @@ public class RemoveProductNotifier {
         laCustomerAction.setWrapText(true);
         laCustomerAction.setStyle(UIStyle.alertContentUserActionStyle);
 
-        Button btnOk = new Button("Ok");
-        btnOk.setStyle(UIStyle.alertBtnStyle);
+        Button btnOk = new Button("OK");
+        btnOk.getStyleClass().add("primary");
         btnOk.setOnAction(e -> {
             window.close();
         });
 
         // HBox: Customer action Label + OK button
         HBox hbCustomerAction = new HBox(20, laCustomerAction, btnOk);
-        hbCustomerAction.setAlignment(Pos.CENTER_LEFT);
+        hbCustomerAction.setAlignment(Pos.BOTTOM_LEFT);
+        HBox.setHgrow(laCustomerAction, javafx.scene.layout.Priority.ALWAYS);
+        laCustomerAction.setMaxWidth(Double.MAX_VALUE);
 
-        // Top level GridPane layout
-        GridPane pane = new GridPane();
-        pane.setHgap(5);
-        pane.setVgap(5);
-
-        pane.add(laTitle, 0, 0);
-        pane.add(taRemoveMsg, 0, 1);
-        pane.add(hbCustomerAction, 0, 2);
-        pane.setStyle(UIStyle.rootStyleGray);
+        // Top level layout
+        javafx.scene.layout.VBox pane = new javafx.scene.layout.VBox(laTitle, taRemoveMsg, hbCustomerAction);
+        pane.getStyleClass().add("dialog-root");
+        javafx.scene.layout.VBox.setVgrow(taRemoveMsg, javafx.scene.layout.Priority.ALWAYS);
 
         scene = new Scene(pane, WIDTH, HEIGHT);
+        UIStyle.applyTheme(scene);
     }
 
     private String cutomerActionBuilder(){
@@ -97,14 +94,17 @@ public class RemoveProductNotifier {
 
         window = new Stage();
         window.initModality(Modality.NONE); //Optional: explicitly set as non-blocking, though this is the default
-        window.setTitle("🛒Products removal notifier");
+        if (cusView.getWindow() != null) {
+            window.initOwner(cusView.getWindow()); // stays on top of, and minimises with, the main window
+        }
+        window.setTitle("Trolley updated");
         window.setScene(scene);
 
         //get bounds of betterCustomer window which trigers the ProductRemovalNotifier
         // so that we can put the ProductRemovalNotifier at a suitable position
         WindowBounds bounds = cusView.getWindowBounds();
-        window.setX(bounds.x + bounds.width -WIDTH -10); // Position to the right of warehouse window
-        window.setY(bounds.y + bounds.height / 2 + 40);
+        window.setX(bounds.x + bounds.width - WIDTH - 20); // bottom-right corner of the customer screen
+        window.setY(bounds.y + bounds.height - HEIGHT - 20);
         window.show();
     }
 

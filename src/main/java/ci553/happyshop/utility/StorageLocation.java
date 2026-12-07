@@ -55,7 +55,9 @@ public class StorageLocation {
     public static final Path imageResetFolderPath = Paths.get(imageResetFolder);
 
     // Orders folders and their Path
-    public static final String ordersFolder = "orders";
+    // The orders folder can be changed with the system property "happyshop.ordersFolder".
+    // The unit tests use this (see pom.xml) so that running the tests never adds orders to the real shop data.
+    public static final String ordersFolder = System.getProperty("happyshop.ordersFolder", "orders");
     public static final Path ordersPath = Paths.get(ordersFolder);
     public static final Path orderedPath = ordersPath.resolve("ordered");//orders/ordered to store orders at Ordered state
     public static final Path progressingPath = ordersPath.resolve("progressing");// orders/progressing to store orders at Progressing state

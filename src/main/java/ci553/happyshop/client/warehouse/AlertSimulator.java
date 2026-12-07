@@ -82,18 +82,20 @@ public class AlertSimulator {
         VBox vbLaTaMsg = new VBox(3, laTitle, taErrorMsg); 
         vbLaTaMsg.setAlignment(Pos.CENTER_LEFT); // Wrap two labels in a VBox to align it left
 
-        Button btnOk = new Button("Ok");
-        btnOk.setStyle(UIStyle.alertBtnStyle);
+        Button btnOk = new Button("OK");
+        btnOk.getStyleClass().add("primary");
         HBox hbBtnOk = new HBox(btnOk);
-        hbBtnOk.setAlignment(Pos.CENTER); //aligned to right
+        hbBtnOk.setAlignment(Pos.CENTER_RIGHT); //aligned to right
         btnOk.setOnAction(e -> {
             window.close();
         });
 
-        VBox vb = new VBox(2,vbLaTaMsg, hbBtnOk);
-        vb.setAlignment(Pos.CENTER);
-        vb.setStyle(UIStyle.rootStyleGray);
+        VBox.setVgrow(vbLaTaMsg, javafx.scene.layout.Priority.ALWAYS);
+        VBox.setVgrow(taErrorMsg, javafx.scene.layout.Priority.ALWAYS);
+        VBox vb = new VBox(vbLaTaMsg, hbBtnOk);
+        vb.getStyleClass().addAll("dialog-root", "bordered");
         scene = new Scene(vb, WIDTH,HEIGHT);
+        UIStyle.applyTheme(scene);
     }
 
     // Create the window if not exists
@@ -106,14 +108,17 @@ public class AlertSimulator {
         window = new Stage();
         window.initModality(Modality.NONE); //Optional: explicitly set as non-blocking, though this is the default
         window.initStyle(StageStyle.UNDECORATED); // No title bar
+        if (warehouseView.getWindow() != null) {
+            window.initOwner(warehouseView.getWindow()); // stays on top of, and minimises with, the main window
+        }
         //window.setTitle("\uD83C\uDFEC input error message"); // for icon 🏬
         window.setScene(scene);
 
         //get bounds of warehouse window which trigers the alertSimulator
         // so that we can put the alertSimulator on top of it and at a suitable position
         WindowBounds bounds = warehouseView.getWindowBounds();
-        window.setX(bounds.x + bounds.width-10);
-        window.setY(bounds.y + UIStyle.HistoryWinHeight+30);
+        window.setX(bounds.x + bounds.width - WIDTH - 24); // below the history window, inside the warehouse screen
+        window.setY(bounds.y + UIStyle.HistoryWinHeight + 70);
         window.show();
     }
 

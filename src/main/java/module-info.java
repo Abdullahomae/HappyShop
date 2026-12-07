@@ -13,6 +13,8 @@ module ci553.happyshop {
     opens ci553.happyshop.client.orderDashboard;
     opens ci553.happyshop.client.warehouse;
     opens ci553.happyshop.client.emergency;
+    opens ci553.happyshop.client.reports;
+    opens ci553.happyshop.client.products;
 
     exports ci553.happyshop;
     exports ci553.happyshop.client;

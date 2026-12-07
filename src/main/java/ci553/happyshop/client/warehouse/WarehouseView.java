@@ -3,29 +3,27 @@ package ci553.happyshop.client.warehouse;
 import ci553.happyshop.catalogue.Product;
 import ci553.happyshop.utility.StorageLocation;
 import ci553.happyshop.utility.UIStyle;
-import ci553.happyshop.utility.WinPosManager;
 import ci553.happyshop.utility.WindowBounds;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
+import javafx.geometry.Bounds;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.VBox;
-import javafx.scene.paint.Color;
-import javafx.scene.shape.Line;
+import javafx.scene.layout.*;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
+import javafx.stage.Window;
 
 import java.io.File;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
-import javafx.geometry.Insets;
 import javafx.scene.input.MouseEvent;
 /**
  * Some emojis used in the UI. If the emoji does not work on your OS,
@@ -64,14 +62,9 @@ import javafx.scene.input.MouseEvent;
 public class WarehouseView  {
     private final int WIDTH = UIStyle.warehouseWinWidth;
     private final int HEIGHT = UIStyle.warehouseWinHeight;
-    private final int COLUMN_WIDTH = WIDTH / 2 - 10;
 
     public WarehouseController controller;
-    private Stage viewWindow;
-    /** A reference to the main window that is used to get its bounds (position and size).
-     * This allows us to position other windows (like the History window or alert) relative to the Warehouse window.
-     * It helps in keeping the UI layout consistent by placing new windows near the Warehouse window.
-     */
+    private HBox hbRoot; // root of this screen; its screen bounds are used to position the History/Alert dialogs
 
     //some elements in searchPage
     TextField tfSearchKeyword; //user typing in it
@@ -132,70 +125,70 @@ public class WarehouseView  {
     String imageUriNewPro; //user selected image Uri
     // URI of the image selected by the user for a new product. This value is retrieved from the image chooser.
 
-    public void start(Stage window) {
+    /** Builds the warehouse screen and returns its root, so it can be placed inside any window. */
+    public Parent createRoot() {
         VBox vbSearchPage = createSearchPage();
         VBox vbProductFormPage = createProductFormPage();
 
-        // Divider line between SearchPage and ProductFormPage
-        Line line = new Line(0, 0, 0, HEIGHT);
-        line.setStrokeWidth(4);
-        line.setStroke(Color.LIGHTGREEN);
-        VBox lineContainer = new VBox(line);
-        lineContainer.setPrefWidth(4);
-        lineContainer.setAlignment(Pos.CENTER);
+        //top level layout manager: two cards side by side
+        hbRoot = new HBox(16, vbSearchPage, vbProductFormPage);
+        hbRoot.getStyleClass().add("page");
+        HBox.setHgrow(vbSearchPage, Priority.ALWAYS);
+        HBox.setHgrow(vbProductFormPage, Priority.ALWAYS);
+        vbSearchPage.setPrefWidth(0);
+        vbProductFormPage.setPrefWidth(0);
+        vbSearchPage.setMaxWidth(Double.MAX_VALUE);
+        vbProductFormPage.setMaxWidth(Double.MAX_VALUE);
+        return hbRoot;
+    }
 
-        //top level layout manager
-        HBox hbRoot = new HBox(15, vbSearchPage, lineContainer, vbProductFormPage);
-        hbRoot.setStyle(UIStyle.rootStylePink);
-
-        Scene scene = new Scene(hbRoot, WIDTH, HEIGHT);
+    /** Shows the warehouse screen in its own window (used when the warehouse client runs standalone). */
+    public void start(Stage window) {
+        Scene scene = new Scene(createRoot(), WIDTH, HEIGHT);
+        UIStyle.applyTheme(scene);
         window.setScene(scene);
-        window.setTitle("Search_Page  🛒🛒HappyShop_Warehouse🛒🛒  ProductForm_Page(Edit & AddNew Product)");
-        WinPosManager.registerWindow(window,WIDTH,HEIGHT); // Registers the window with WinPosManager to
-        // dynamically position itself based on its size, and any already displayed windows.
+        window.setTitle("HappyShop \u2013 Warehouse");
         window.show();
-        viewWindow = window; // Sets the global viewWindow reference to this window for future reference and management.
     }
 
     private VBox createSearchPage() {
-        Label laTitle = new Label("🔍 Search (ID or Keyword)");
-        laTitle.setStyle(UIStyle.labelTitleStyle);
+        Label laTitle = new Label("Find products");
+        laTitle.getStyleClass().add("card-title");
 
         tfSearchKeyword = new TextField();
-        tfSearchKeyword.setStyle(UIStyle.textFieldStyle);
+        tfSearchKeyword.setPromptText("Product ID or keyword, e.g. 0001 or tv");
         tfSearchKeyword.setOnAction(actionEvent -> {
             controller.process("🔍");  //pressing enter can also do search
         });
+        HBox.setHgrow(tfSearchKeyword, Priority.ALWAYS);
         Button btnSearch = new Button("🔍");
         //Button btnSearch = new Button("\uD83D\uDD0D"); // Unicode for 🔍
+        btnSearch.getStyleClass().add("primary");
         btnSearch.setOnAction(this::buttonClick);
-        btnSearch.setStyle(UIStyle.buttonStyle);
-        HBox hbSearch = new HBox(10, tfSearchKeyword, btnSearch);
-        hbSearch.setAlignment(Pos.CENTER);
+        HBox hbSearch = new HBox(8, tfSearchKeyword, btnSearch);
+        hbSearch.setAlignment(Pos.CENTER_LEFT);
 
-        laSearchSummary = new Label("Search Summary");
-        laSearchSummary.setStyle(UIStyle.labelStyle);
+        laSearchSummary = new Label("Search to list products");
+        laSearchSummary.getStyleClass().add("muted");
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
         Button btnEdit = new Button("Edit");
-        btnEdit.setStyle(UIStyle.greenFillBtnStyle);
+        btnEdit.getStyleClass().add("primary");
         btnEdit.setOnAction(this::buttonClick);
 
         Button btnDelete = new Button("Delete");
-        btnDelete.setStyle(UIStyle.grayFillBtnStyle);
+        btnDelete.getStyleClass().add("danger");
         btnDelete.setOnAction(this::buttonClick);
 
-        HBox hbLaBtns = new HBox(10, laSearchSummary, btnEdit,btnDelete);
-        hbLaBtns.setAlignment(Pos.CENTER);
-        hbLaBtns.setPadding(new Insets(5)); //setPadding only works on Layout manager
-        //hbLaBtns.setStyle("-fx-padding: 5px;"); //setStyle works on any Node (eg. layout manager, controls)
+        HBox hbLaBtns = new HBox(8, laSearchSummary, spacer, btnEdit, btnDelete);
+        hbLaBtns.setAlignment(Pos.CENTER_LEFT);
 
         // data, an observable ArrayList, observed by ListView lvSearchResults
         searchResultsCopy = FXCollections.observableArrayList();
         lvSearchResults = new ListView<>(searchResultsCopy);
-        lvSearchResults.setPrefHeight(HEIGHT - 100);
-        lvSearchResults.setFixedCellSize(50);
-        lvSearchResults.setStyle(UIStyle.listViewStyle);
-
-        VBox vbSearchResult = new VBox(5,hbLaBtns, lvSearchResults);
+        lvSearchResults.setFixedCellSize(58);
+        lvSearchResults.setPlaceholder(new Label("No products to show"));
+        VBox.setVgrow(lvSearchResults, Priority.ALWAYS);
 
         /**
          * When is setCellFactory() Needed?
@@ -212,7 +205,6 @@ public class WarehouseView  {
 
                 if (empty || product == null) {
                     setGraphic(null);
-                    System.out.println("setCellFactory - empty item");
                 } else {
                     String imageName = product.getProductImageName(); // Get image name (e.g. "0001.jpg")
                     String relativeImageUrl = StorageLocation.imageFolder + imageName;
@@ -230,16 +222,14 @@ public class WarehouseView  {
 
                     Label laProToString = new Label(product.toString()); // Create a label for product details
                     HBox hbox = new HBox(10, ivPro, laProToString); // Put ImageView and label in a horizontal layout
+                    hbox.setAlignment(Pos.CENTER_LEFT);
                     setGraphic(hbox);  // Set the whole row content
                 }
             }
         });
 
-        VBox vbSearchPage = new VBox(10, laTitle, hbSearch, vbSearchResult);
-
-        vbSearchPage.setPrefWidth(COLUMN_WIDTH-10);
-        vbSearchPage.setAlignment(Pos.TOP_CENTER);
-
+        VBox vbSearchPage = new VBox(12, laTitle, hbSearch, hbLaBtns, lvSearchResults);
+        vbSearchPage.getStyleClass().add("card");
         return vbSearchPage;
 
         /** NOTE for make image
@@ -250,190 +240,167 @@ public class WarehouseView  {
     }
 
     private VBox createProductFormPage() {
+        Label laTitle = new Label("Manage product");
+        laTitle.getStyleClass().add("card-title");
+
         cbProductFormMode = new ComboBox<>();
-        cbProductFormMode.setStyle(UIStyle.comboBoxStyle);
         cbProductFormMode.getItems().addAll("Edit Existing Product in Stock", "Add New Product to Stock");
         // Set default selected value, so only when value changed trigger setOnAction
         cbProductFormMode.setValue("Edit Existing Product in Stock");
+        cbProductFormMode.setMaxWidth(Double.MAX_VALUE);
 
         vbEditProductForm = createEditProdcutChild();
         disableEditProductChild(true); //disable editable component until user selects a product and cilck btnEdit
         vbNewProductForm = createNewProductChild();
+        VBox.setVgrow(vbEditProductForm, Priority.ALWAYS);
+        VBox.setVgrow(vbNewProductForm, Priority.ALWAYS);
 
-        // Initially set the second child (after ComboBox) to editProduct
-        VBox vbProductFormPage = new VBox(10, cbProductFormMode, vbEditProductForm);
+        // The form (edit or new) is always the last child
+        VBox vbProductFormPage = new VBox(12, laTitle, cbProductFormMode, vbEditProductForm);
+        int formIndex = vbProductFormPage.getChildren().size() - 1;
 
         // Check selected value and place the corerect child
         //isImageNameEditable for imageChooser using a single method to differciate from edit/add product
         cbProductFormMode.setOnAction(actionEvent -> {
             if (cbProductFormMode.getValue().equals("Edit Existing Product in Stock")) {
-                vbProductFormPage.getChildren().set(1, vbEditProductForm);
+                vbProductFormPage.getChildren().set(formIndex, vbEditProductForm);
                 productFormMode = "EDIT";
             }
             if (cbProductFormMode.getValue().equals("Add New Product to Stock")) {
-                vbProductFormPage.getChildren().set(1, vbNewProductForm);
+                vbProductFormPage.getChildren().set(formIndex, vbNewProductForm);
                 productFormMode = "NEW";
             }
         });
 
-        vbProductFormPage.setPrefWidth(COLUMN_WIDTH+20);
-        vbProductFormPage.setAlignment(Pos.TOP_CENTER);
+        vbProductFormPage.getStyleClass().add("card");
         return vbProductFormPage;
     }
 
+    // A two-column form grid (label | field) with a consistent label width
+    private GridPane formGrid() {
+        GridPane grid = new GridPane();
+        grid.setHgap(12);
+        grid.setVgap(10);
+        ColumnConstraints labelCol = new ColumnConstraints();
+        labelCol.setMinWidth(105);
+        ColumnConstraints fieldCol = new ColumnConstraints();
+        fieldCol.setHgrow(Priority.ALWAYS);
+        grid.getColumnConstraints().addAll(labelCol, fieldCol);
+        return grid;
+    }
+
+    private Label formLabel(String text) {
+        Label label = new Label(text);
+        label.getStyleClass().add("field-label");
+        return label;
+    }
+
+    // Clickable product image with a caption, used by both forms
+    private VBox imagePicker(ImageView imageView) {
+        imageView.setFitWidth(110);
+        imageView.setFitHeight(110);
+        imageView.setPreserveRatio(true);
+        imageView.setSmooth(true);//make it smooth and nice-looking
+        imageView.setOnMouseClicked(this::imageChooser); // Image Click Event (Open File Chooser)
+        imageView.setCursor(Cursor.HAND); // Change cursor to hand when hovering
+
+        StackPane frame = new StackPane(imageView);
+        frame.getStyleClass().add("image-frame");
+        frame.setMinSize(124, 124);
+        frame.setMaxSize(124, 124);
+        Label caption = new Label("Click image to change");
+        caption.getStyleClass().add("muted");
+        VBox vb = new VBox(4, frame, caption);
+        vb.setAlignment(Pos.TOP_CENTER);
+        return vb;
+    }
 
     private VBox createEditProdcutChild() {
-        //HBox for Id Label and TextField
-        Label laId = new Label("ID"+" ".repeat(14));
-        laId.setStyle(UIStyle.labelStyle);
         tfIdEdit = new TextField();
         tfIdEdit.setEditable(false);
-        tfIdEdit.setStyle(UIStyle.warehouseProductFormTextFieldStyle);
-        HBox hbId = new HBox(10, laId, tfIdEdit);
-        hbId.setAlignment(Pos.CENTER_LEFT);
-
-        // HBox for Price Label and TextField
-        Label laPrice = new Label("Price_£" +" ".repeat(6));
-        laPrice.setStyle(UIStyle.labelStyle);
         tfPriceEdit = new TextField();
-        tfPriceEdit.setStyle(UIStyle.warehouseProductFormTextFieldStyle);
-        HBox hbPrice = new HBox(10, laPrice, tfPriceEdit);
-        hbPrice.setAlignment(Pos.CENTER_LEFT);
-
-        //HBox for changing-stock-by Label and TextField
-        Label laChangeBy = new Label("Change by");
-        laChangeBy.setStyle(UIStyle.labelStyle);
+        tfPriceEdit.setPromptText("e.g. 19.99");
         tfStockChangeByEdit = new TextField();
         tfStockChangeByEdit.setPromptText("+10 or -5");
-        tfStockChangeByEdit.setStyle(UIStyle.warehouseProductFormTextFieldStyle);
-        HBox hbChangeStockBy= new HBox(10, laChangeBy, tfStockChangeByEdit);
-        hbChangeStockBy.setAlignment(Pos.CENTER_LEFT);
 
-        //VBox for id, price and changing stock by
-        VBox vbIdPriceChangeStockBy = new VBox(10, hbId, hbPrice, hbChangeStockBy);
+        GridPane grid = formGrid();
+        grid.addRow(0, formLabel("ID"), tfIdEdit);
+        grid.addRow(1, formLabel("Price (£)"), tfPriceEdit);
+        grid.addRow(2, formLabel("Change stock by"), tfStockChangeByEdit);
+        HBox.setHgrow(grid, Priority.ALWAYS);
 
         // Product Image
         ivProEdit = new ImageView("WarehouseImageHolder.jpg");
-        ivProEdit.setFitWidth(100);
-        ivProEdit.setFitHeight(120);
-        ivProEdit.setPreserveRatio(true); //Image keeps its original shape and fits inside 100×70
-        ivProEdit.setSmooth(true);//make it smooth and nice-looking
-
-        // Image Click Event (Open File Chooser)
-        ivProEdit.setOnMouseClicked(this::imageChooser);
-        ivProEdit.setCursor(Cursor.HAND); // Change cursor to hand when hovering
-
 
         // HBox for Id, Price, changing-stock-by and Image in one row
-        HBox hbIdPriceChangeStockByImage = new HBox(20, vbIdPriceChangeStockBy, ivProEdit);
-        hbIdPriceChangeStockByImage.setAlignment(Pos.CENTER_LEFT);
+        HBox hbIdPriceChangeStockByImage = new HBox(16, grid, imagePicker(ivProEdit));
+        hbIdPriceChangeStockByImage.setAlignment(Pos.TOP_LEFT);
 
-        // VBox for Description label and TextArea
-        Label laDes = new Label("Description:");
-        laDes.setStyle(UIStyle.labelStyle);
+        // Description label and TextArea
         taDescriptionEdit = new TextArea();
-        taDescriptionEdit.setPrefSize(COLUMN_WIDTH-20, 20);
+        taDescriptionEdit.setPrefRowCount(3);
         taDescriptionEdit.setWrapText(true);
-        taDescriptionEdit.setStyle(UIStyle.textFieldStyle);
-        VBox vbDescription = new VBox(laDes, taDescriptionEdit);
-        vbDescription.setAlignment(Pos.CENTER_LEFT);
+        VBox.setVgrow(taDescriptionEdit, Priority.ALWAYS);
 
-        // OK & Clear Buttons
+        // Cancel & Submit Buttons
         btnCancelEdit = new Button("Cancel");
-        btnCancelEdit.setStyle(UIStyle.grayFillBtnStyle);
         btnCancelEdit.setPrefWidth(100);
         btnCancelEdit.setOnAction(this::buttonClick);
 
         btnSubmitEdit = new Button("Submit");
-        btnSubmitEdit.setStyle(UIStyle.blueFillBtnStyle);
+        btnSubmitEdit.getStyleClass().add("primary");
         btnSubmitEdit.setPrefWidth(100);
         btnSubmitEdit.setOnAction(this::buttonClick);
 
-        // HBox for OK & Cancel Buttons
-        HBox hbOkCancelBtns = new HBox(15, btnCancelEdit, btnSubmitEdit);
-        hbOkCancelBtns.setAlignment(Pos.CENTER);
-        //hbOkCancelBtns.setPadding(new Insets(5));
+        HBox hbOkCancelBtns = new HBox(10, btnCancelEdit, btnSubmitEdit);
+        hbOkCancelBtns.setAlignment(Pos.CENTER_RIGHT);
 
         // Main Layout
-        VBox vbEditStockChild = new VBox(10, hbIdPriceChangeStockByImage, vbDescription, hbOkCancelBtns);
-        vbEditStockChild.setStyle(UIStyle.manageStockEditChildStyle);
-        return vbEditStockChild;
+        return new VBox(10, hbIdPriceChangeStockByImage, formLabel("Description"), taDescriptionEdit, hbOkCancelBtns);
     }
 
 
     private VBox createNewProductChild() {
-        //HBox for Id Label and TextField
-        Label laId = new Label("ID"+ " ".repeat(9));
-        laId.setStyle(UIStyle.labelStyle);
         tfIdNewPro = new TextField();
         tfIdNewPro.setPromptText("4 digits");
-        tfIdNewPro.setStyle(UIStyle.warehouseProductFormTextFieldStyle);
-        HBox hbId = new HBox(10, laId, tfIdNewPro);
-        hbId.setAlignment(Pos.CENTER_LEFT);
-
-        // HBox for Price Label and TextField
-        Label laPrice = new Label("Price_£ ");
-        laPrice.setStyle(UIStyle.labelStyle);
         tfPriceNewPro = new TextField();
-        tfPriceNewPro.setStyle(UIStyle.warehouseProductFormTextFieldStyle);
-        HBox hbPrice = new HBox(10, laPrice, tfPriceNewPro);
-        hbPrice.setAlignment(Pos.CENTER_LEFT);
-
-        //  HBox for stock label and textFiled
-        Label laStock = new Label("Stock" +" ".repeat(4));
-        laStock.setStyle(UIStyle.labelStyle);
+        tfPriceNewPro.setPromptText("e.g. 19.99");
         tfStockNewPro = new TextField();
-        tfStockNewPro.setStyle(UIStyle.warehouseProductFormTextFieldStyle);
-        HBox hbStock = new HBox(10, laStock, tfStockNewPro);
-        hbStock.setAlignment(Pos.CENTER_LEFT);
+        tfStockNewPro.setPromptText("e.g. 50");
 
-        //VBox for id, price,stock
-        VBox vbIdPriceStock = new VBox(10, hbId, hbPrice,hbStock);
+        GridPane grid = formGrid();
+        grid.addRow(0, formLabel("ID"), tfIdNewPro);
+        grid.addRow(1, formLabel("Price (£)"), tfPriceNewPro);
+        grid.addRow(2, formLabel("Stock"), tfStockNewPro);
+        HBox.setHgrow(grid, Priority.ALWAYS);
 
         // Product Image
         ivProNewPro = new ImageView("WarehouseImageHolder.jpg");
-        ivProNewPro.setFitWidth(100);
-        ivProNewPro.setFitHeight(120);
-        ivProNewPro.setPreserveRatio(true); //Image keeps its original shape and fits inside 100×70
-        ivProNewPro.setSmooth(true);//make it smooth and nice-looking
-
-        // Image Click Event (Open File Chooser)
-        ivProNewPro.setOnMouseClicked(this::imageChooser);
-        ivProNewPro.setCursor(Cursor.HAND); // Change cursor to hand when hovering
 
         //Hbox for id,price,stock,image
-        HBox hbIdPriceStockImage = new HBox(20, vbIdPriceStock, ivProNewPro);
-        hbIdPriceStockImage.setAlignment(Pos.CENTER_LEFT);
+        HBox hbIdPriceStockImage = new HBox(16, grid, imagePicker(ivProNewPro));
+        hbIdPriceStockImage.setAlignment(Pos.TOP_LEFT);
 
-        // VBox for Description label and TextArea
-        Label laDes = new Label("Description:");
-        laDes.setStyle(UIStyle.labelStyle);
+        // Description TextArea
         taDescriptionNewPro = new TextArea();
-        taDescriptionNewPro.setPrefSize(COLUMN_WIDTH-20, 20);
+        taDescriptionNewPro.setPrefRowCount(3);
         taDescriptionNewPro.setWrapText(true);
-        taDescriptionNewPro.setStyle(UIStyle.textFieldStyle);
-        VBox vbDescription = new VBox(laDes, taDescriptionNewPro);
-        vbDescription.setAlignment(Pos.CENTER_LEFT);
+        VBox.setVgrow(taDescriptionNewPro, Priority.ALWAYS);
 
-        // OK & Cancel Buttons
+        // Cancel & Submit Buttons
         Button btnClear = new Button("Cancel");
-        btnClear.setStyle(UIStyle.grayFillBtnStyle);
         btnClear.setPrefWidth(100);
         btnClear.setOnAction(this::buttonClick);
 
         Button btnAddNewPro = new Button("Submit");
-        btnAddNewPro.setStyle(UIStyle.blueFillBtnStyle);
+        btnAddNewPro.getStyleClass().add("primary");
         btnAddNewPro.setPrefWidth(100);
         btnAddNewPro.setOnAction(this::buttonClick);
-        // HBox for OK & clear Buttons
-        HBox hbOkCancelBtns = new HBox(15, btnClear, btnAddNewPro);
-        hbOkCancelBtns.setAlignment(Pos.CENTER);
-        //hbOkCancelBtns.setPadding(new Insets(5));
+        HBox hbOkCancelBtns = new HBox(10, btnClear, btnAddNewPro);
+        hbOkCancelBtns.setAlignment(Pos.CENTER_RIGHT);
 
         // Main Layout
-        VBox vbAddNewProductToStockChild = new VBox(10, hbIdPriceStockImage, vbDescription, hbOkCancelBtns);
-        vbAddNewProductToStockChild.setStyle(UIStyle.manageStockNewChildStyle);
-        return vbAddNewProductToStockChild;
+        return new VBox(10, hbIdPriceStockImage, formLabel("Description"), taDescriptionNewPro, hbOkCancelBtns);
     }
 
     //disable editable controls before user select a product and click the button edit
@@ -461,7 +428,7 @@ public class WarehouseView  {
     private void imageChooser(MouseEvent event) {
         FileChooser fileChooser = new FileChooser();
         fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Images", "*.png", "*.jpg", "*.jpeg"));
-        File file = fileChooser.showOpenDialog(null); //return absolute fullpath of the user selected file
+        File file = fileChooser.showOpenDialog(getWindow()); //return absolute fullpath of the user selected file
                                                               //eg C:/Users/John/Pictures/sample.jpg
         if (file != null) {
 
@@ -489,7 +456,7 @@ public class WarehouseView  {
     void updateObservableProductList( ArrayList<Product> productList) {
         int proCounter = productList.size();
         System.out.println(proCounter);
-        laSearchSummary.setText(proCounter + " products found");
+        laSearchSummary.setText(proCounter + (proCounter == 1 ? " product found" : " products found"));
         laSearchSummary.setVisible(true);
         searchResultsCopy.clear();
         searchResultsCopy.addAll(productList);
@@ -529,11 +496,15 @@ public class WarehouseView  {
        System.out.println("resetNewProChild in view called");
     }
 
+    // Bounds of this screen on the display, used to position the History and Alert dialogs over it.
     WindowBounds getWindowBounds() {
-        return new WindowBounds(viewWindow.getX(),
-                                viewWindow.getY(),
-                                viewWindow.getWidth(),
-                                viewWindow.getHeight());
+        Bounds b = hbRoot.localToScreen(hbRoot.getBoundsInLocal());
+        return new WindowBounds(b.getMinX(), b.getMinY(), b.getWidth(), b.getHeight());
+    }
+
+    // The window currently showing this screen (owner for dialogs), or null if it is not shown.
+    Window getWindow() {
+        return hbRoot.getScene() == null ? null : hbRoot.getScene().getWindow();
     }
 
     //   //another way to reset the editChild and NewProChild

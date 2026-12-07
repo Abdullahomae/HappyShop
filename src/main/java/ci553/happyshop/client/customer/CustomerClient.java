@@ -35,17 +35,17 @@ public class CustomerClient extends Application {
 
         CustomerView cusView = new CustomerView();
         CustomerController cusController = new CustomerController();
-        CustomerModel cusModel = new CustomerModel(databaseRW);
+        CustomerModel cusModel = new OrganizedCustomerModel(databaseRW); // trolley merges & sorts products
 
         cusView.cusController = cusController;
         cusController.cusModel = cusModel;
         cusModel.cusView = cusView;
         cusView.start(window);
+        cusModel.watchOrders(); // "Your orders" follows order status changes live
 
-        // Optional feature: Handling Stock Shortages at Checkout.
-        // Code is commented out for now; students may explore this as an extension.
-        //RemoveProductNotifier removeProductNotifier = new RemoveProductNotifier();
-        //removeProductNotifier.cusView = cusView;
-        //cusModel.removeProductNotifier = removeProductNotifier;
+        // Handling Stock Shortages at Checkout: notifier window shown when products are removed
+        RemoveProductNotifier removeProductNotifier = new RemoveProductNotifier();
+        removeProductNotifier.cusView = cusView;
+        cusModel.removeProductNotifier = removeProductNotifier;
     }
 }

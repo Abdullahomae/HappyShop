@@ -1,0 +1,12 @@
+Order ID: 6 
+Customer: Emily Clarke 
+State: COLLECTED 
+OrderedDateTime: 2026-12-04 13:55:00 
+ProgressingDateTime: 2026-12-04 14:20:00 
+CollectedDateTime: 2026-12-04 15:55:00
+Items:
+ 0006    i Watch            ( 1) £ 100.00
+ 0007    USB Drive          ( 2) £  13.98
+--------------------------------------------
+ Total                               £ 113.98
+

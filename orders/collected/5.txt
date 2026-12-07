@@ -1,0 +1,12 @@
+Order ID: 5 
+Customer: Sarah Khan 
+State: COLLECTED 
+OrderedDateTime: 2026-12-03 11:20:00 
+ProgressingDateTime: 2026-12-03 11:45:00 
+CollectedDateTime: 2026-12-03 13:20:00
+Items:
+ 0003    Toaster            ( 2) £  39.98
+ 0012    San USB Drive      ( 1) £  10.99
+--------------------------------------------
+ Total                               £  50.97
+

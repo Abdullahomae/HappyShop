@@ -21,5 +21,6 @@ public class OrderDashboardClient extends Application {
     public void start(Stage window) {
         OrderDashboard orderDashboard = new OrderDashboard();
         orderDashboard.registerWithOrderHub();
+        orderDashboard.start(window);
     }
 }

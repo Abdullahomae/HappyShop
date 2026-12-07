@@ -1,0 +1,12 @@
+Order ID: 14 
+Customer: Hannah Moore 
+State: ORDERED 
+OrderedDateTime: 2026-12-07 11:40:00 
+ProgressingDateTime:  
+CollectedDateTime: 
+Items:
+ 0009    USB3 Drive         ( 1) £   8.99
+ 0011    Type C Drive       ( 2) £  21.98
+--------------------------------------------
+ Total                               £  30.97
+

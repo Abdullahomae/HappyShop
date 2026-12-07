@@ -34,24 +34,39 @@ public final class UIStyle {
         throw new UnsupportedOperationException("UIStyle is a utility class");
     }
 
-    //size of all UI windows
-    public static final int customerWinWidth = 610;
-    public static final int customerWinHeight = 300;
-    public static final int removeProNotifierWinWidth = customerWinWidth / 2 + 160;
-    public static final int removeProNotifierWinHeight = 230;
+    /** Stylesheet with the shared HappyShop theme (src/main/resources/happyshop.css). */
+    public static final String STYLESHEET = "/happyshop.css";
 
-    public static final int pickerWinWidth = 310;
-    public static final int pickerWinHeight = 300;
+    /** Applies the shared HappyShop theme to a scene, so every screen and dialog looks consistent. */
+    public static void applyTheme(javafx.scene.Scene scene) {
+        java.net.URL css = UIStyle.class.getResource(STYLESHEET);
+        if (css != null) {
+            scene.getStylesheets().add(css.toExternalForm());
+        }
+    }
 
-    public static final int orderDashBoardWinWidth = 210;
-    public static final int orderDashBoardWinHeight = 300;
+    //size of the main application window (all screens are shown inside it)
+    public static final int mainWinWidth = 1200;
+    public static final int mainWinHeight = 740;
 
-    public static final int warehouseWinWidth = 610;
-    public static final int warehouseWinHeight = 300;
-    public static final int AlertSimulatorWinWidth = 300;
-    public static final int AlertSimulatorWinHeight = 170;
-    public static final int HistoryWinWidth = 300;
-    public static final int HistoryWinHeight = 140;
+    //size of each screen when its client is run on its own (standalone)
+    public static final int customerWinWidth = 900;
+    public static final int customerWinHeight = 520;
+    public static final int removeProNotifierWinWidth = 440;
+    public static final int removeProNotifierWinHeight = 280;
+
+    public static final int pickerWinWidth = 460;
+    public static final int pickerWinHeight = 480;
+
+    public static final int orderDashBoardWinWidth = 380;
+    public static final int orderDashBoardWinHeight = 480;
+
+    public static final int warehouseWinWidth = 1000;
+    public static final int warehouseWinHeight = 580;
+    public static final int AlertSimulatorWinWidth = 320;
+    public static final int AlertSimulatorWinHeight = 190;
+    public static final int HistoryWinWidth = 340;
+    public static final int HistoryWinHeight = 180;
 
     public static final int EmergencyExitWinWidth = 200;
     public static final int EmergencyExitWinHeight = 300;
@@ -91,15 +106,14 @@ public final class UIStyle {
     public static final String tinyTextFieldStyle = "-fx-font-size: 12";
 
     //Styles for AlertSimulator
-    public static final String alertBtnStyle = "-fx-background-color: green; " +
+    public static final String alertBtnStyle = "-fx-background-color: #6d3fb5; -fx-border-color: #6d3fb5; " +
             "-fx-text-fill: white; -fx-font-size: 12px; -fx-font-weight: bold;";
-    public static final String alertTitleLabelStyle = "-fx-font-size: 16px; " +
-            "-fx-font-weight: bold; " +
-            "-fx-text-fill: red; " + "-fx-background-color: lightblue;";
-    public static final String alertContentTextAreaStyle = "-fx-font-size: 14px;" +
-            "-fx-font-weight: normal;-fx-control-inner-background: lightyellow; -fx-text-fill: darkblue;";
-    public static final String alertContentUserActionStyle = "-fx-font-size: 14px;" +
-            "-fx-font-weight: normal; -fx-text-fill: green;";
+    public static final String alertTitleLabelStyle = "-fx-font-size: 14px; " +
+            "-fx-font-weight: bold; -fx-text-fill: #b23b3b;";
+    public static final String alertContentTextAreaStyle = "-fx-font-size: 13px;" +
+            "-fx-font-weight: normal; -fx-control-inner-background: #fffaf0; -fx-text-fill: #1f2433;";
+    public static final String alertContentUserActionStyle = "-fx-font-size: 13px;" +
+            "-fx-font-weight: normal; -fx-text-fill: #2e6b3f;";
 
     //ListView, used in warehouse search page, display a list of products
     public static final String listViewStyle = "-fx-border-color: #ccc; " +
