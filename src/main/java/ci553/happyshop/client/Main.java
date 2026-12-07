@@ -93,6 +93,7 @@ public class Main extends Application {
         cusController.cusModel = cusModel;
         cusModel.cusView = cusView;
         Parent root = cusView.createRoot();
+        cusModel.watchOrders(); // "Your orders" follows order status changes live
 
         // Handling Stock Shortages at Checkout: notifier window shown when products are removed
         RemoveProductNotifier removeProductNotifier = new RemoveProductNotifier();

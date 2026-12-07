@@ -30,6 +30,35 @@ class OrderHubCustomerTest {
     }
 
     @Test
+    void ordersOfACustomerAreFoundIgnoringCaseNewestFirst() {
+        OrderHub hub = OrderHub.getOrderHub();
+        String name = "Test Shopper " + System.nanoTime(); // unique, so earlier test runs do not interfere
+        Order first = hub.newOrder(oneRadio(), name);
+        Order second = hub.newOrder(oneRadio(), name);
+        hub.newOrder(oneRadio(), "Someone Else");
+
+        List<OrderHub.CustomerOrder> orders = hub.getOrdersOfCustomer("  " + name.toUpperCase() + " ");
+
+        assertEquals(List.of(second.getOrderId(), first.getOrderId()),
+                orders.stream().map(OrderHub.CustomerOrder::orderId).toList());
+        assertEquals(OrderState.ORDERED, orders.get(0).state());
+        assertEquals(1, orders.get(0).itemCount());
+        assertEquals(29.99, orders.get(0).total(), 0.001);
+        assertTrue(hub.getOrdersOfCustomer("").isEmpty());
+    }
+
+    @Test
+    void listenersAreToldAboutNewOrders() {
+        OrderHub hub = OrderHub.getOrderHub();
+        int[] calls = {0};
+        hub.addOrderChangeListener(() -> calls[0]++);
+
+        hub.newOrder(oneRadio(), "Listener Test");
+
+        assertTrue(calls[0] >= 1);
+    }
+
+    @Test
     void orderWithoutANameBelongsToGuest() {
         Order order = OrderHub.getOrderHub().newOrder(oneRadio());
 

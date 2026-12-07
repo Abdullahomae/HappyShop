@@ -26,6 +26,11 @@ public class CustomerController {
         }
     }
 
+    // Called when the customer types or changes their name: shows their orders
+    public void customerNameChanged() {
+        cusModel.loadCustomerOrders();
+    }
+
     // Called when the customer picks one product from the keyword search results
     public void selectSearchMatch(ci553.happyshop.catalogue.Product product) {
         cusModel.selectSearchMatch(product);

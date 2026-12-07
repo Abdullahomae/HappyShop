@@ -41,6 +41,7 @@ public class CustomerClient extends Application {
         cusController.cusModel = cusModel;
         cusModel.cusView = cusView;
         cusView.start(window);
+        cusModel.watchOrders(); // "Your orders" follows order status changes live
 
         // Handling Stock Shortages at Checkout: notifier window shown when products are removed
         RemoveProductNotifier removeProductNotifier = new RemoveProductNotifier();

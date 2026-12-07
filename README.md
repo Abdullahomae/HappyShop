@@ -49,9 +49,11 @@ see the comment in Launcher.java for details.
   and remove a selected item with **Remove Selected**.
 - **Order details (Order Dashboard)** – click an order to see its items, total and the time of each status change;
   the details update live as the order moves Ordered → Progressing → Collected.
-- **Customer names** – the customer types their name at checkout (required). The name is saved in the order file,
-  shown on the receipt, next to each order on the Order Dashboard, and in the Reports **Customers** table
-  (orders placed and total spent per customer).
+- **Customer names & "Your orders"** – the Customer page starts with a **Your name** box (required to check out).
+  The name is saved in the order file and shown on the receipt, next to each order on the Order Dashboard, and in
+  the Reports **Customers** table (orders placed and total spent). Under the trolley, **Your orders** lists every
+  order placed under that name with its number, items, total, date and live status (Ordered / Progressing /
+  Collected); click an order to see its full details. "Not you?" clears the name for the next customer.
 - **Reports page (staff)** – orders by status, total revenue, items sold, number of customers, a customers table,
   best sellers, and low-stock alerts with an adjustable stock level.
 - **Products page (staff)** – every product in one table (picture, ID, description, price, stock, status), with a
@@ -62,7 +64,7 @@ see the comment in Launcher.java for details.
   picked again (previously the picker got an empty screen).
 - Tests now write their orders to `target/test-orders`, so running the tests no longer adds orders to the shop data.
 - Unit tests: `OrganizedTrolleyTest`, `OrganizedCustomerModelTest`, `CustomerFeaturesTest`, `SalesReportTest`, `ReportsModelTest`, `OrderHubResumeTest`,
-  `OrderHubCustomerTest`, `ProductsModelTest` (40 tests in total).
+  `OrderHubCustomerTest`, `ProductsModelTest` (42 tests in total).
 
 Command line (JDK 25): `mvn test` and `mvn javafx:run`.
 

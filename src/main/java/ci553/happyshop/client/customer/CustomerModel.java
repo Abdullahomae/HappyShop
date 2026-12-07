@@ -335,6 +335,21 @@ public class CustomerModel {
         receiptContentsText ="";
     }
 
+    /**
+     * Shows the orders placed under the name in the "Your name" box, with their current status.
+     * Called when the name changes and whenever an order is created or changes state.
+     */
+    public void loadCustomerOrders() {
+        String name = cusView.getCustomerName();
+        name = name == null ? "" : name.trim();
+        cusView.showCustomerOrders(name, OrderHub.getOrderHub().getOrdersOfCustomer(name));
+    }
+
+    /** Keeps "Your orders" up to date: OrderHub tells this model whenever any order changes. */
+    public void watchOrders() {
+        OrderHub.getOrderHub().addOrderChangeListener(() -> cusView.runOnUiThread(this::loadCustomerOrders));
+    }
+
     void updateView() {
         if(searchResult != null){
             searchResultImageName = searchResult.getProductImageName();
