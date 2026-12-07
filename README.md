@@ -40,7 +40,16 @@ see the comment in Launcher.java for details.
 - **Consistent, cleaner look** – all screens use one stylesheet (`src/main/resources/happyshop.css`): card layout,
   aligned forms, monospace receipts/order lists. Dialogs (stock removal, warehouse history/errors) open on top of the
   main window. Each client can still be run on its own via `CustomerClient`, `PickerClient`, etc.
-- New unit tests: `OrganizedTrolleyTest`, `OrganizedCustomerModelTest`.
+- **Keyword search (Customer)** – type part of a product name (e.g. "radio") to list matching in-stock products and
+  pick one. Pressing Enter in the search fields also searches.
+- **Quantity & trolley editing (Customer)** – choose how many to add (checked against stock), see the trolley total,
+  and remove a selected item with **Remove Selected**.
+- **Order details (Order Dashboard)** – click an order to see its items, total and the time of each status change;
+  the details update live as the order moves Ordered → Progressing → Collected.
+- **Reports page (staff)** – orders by status, total revenue, items sold, best sellers, and low-stock alerts with an
+  adjustable stock level.
+- Tests now write their orders to `target/test-orders`, so running the tests no longer adds orders to the shop data.
+- Unit tests: `OrganizedTrolleyTest`, `OrganizedCustomerModelTest`, `CustomerFeaturesTest`, `SalesReportTest`, `ReportsModelTest`.
 
 Command line (JDK 25): `mvn test` and `mvn javafx:run`.
 

@@ -172,6 +172,20 @@ public class OrderHub  {
         }
     }
 
+    /**
+     * Returns the full details of an order (as stored in its order file), wherever it currently is:
+     * ordered, progressing or collected. Returns null if no file exists for the order.
+     * Used by the OrderDashboard to show the details of a selected order.
+     */
+    public String getOrderDetails(int orderId) {
+        for (Path dir : List.of(orderedPath, progressingPath, collectedPath)) {
+            if (Files.exists(dir.resolve(orderId + ".txt"))) {
+                return OrderFileManager.readOrderFile(dir, orderId);
+            }
+        }
+        return null;
+    }
+
     // Handles state-specific logic after an order state change
     // - Change orderState in order file
     // - Move the file to new state folder

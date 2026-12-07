@@ -191,3 +191,41 @@
     -fx-font-weight: bold;
     -fx-text-fill: #b23b3b;
 }
+
+/* ---------- reports & status ---------- */
+.stat-value {
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f2433;
+}
+
+/* Status badges always carry a text label; the tint only supports it. Text stays in the text colour. */
+.status-badge {
+    -fx-background-radius: 10;
+    -fx-padding: 2 8 2 8;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f2433;
+}
+.status-ordered     { -fx-background-color: #e3ecfb; }
+.status-progressing { -fx-background-color: #fdefc8; }
+.status-collected   { -fx-background-color: #d9f2e1; }
+.status-warning     { -fx-background-color: #fdefc8; }
+.status-critical    { -fx-background-color: #fbdcdc; }
+
+.table-view {
+    -fx-background-radius: 6;
+    -fx-border-color: #d0d4de;
+    -fx-border-radius: 6;
+}
+.table-view .column-header,
+.table-view .column-header-background,
+.table-view .filler {
+    -fx-background-color: #f4f5fa;
+}
+.table-view .column-header .label {
+    -fx-font-weight: bold;
+    -fx-text-fill: #4a4e5e;
+}
+.table-row-cell:filled:selected { -fx-background-color: #ede5fa; }
+.table-row-cell:filled:selected .table-cell { -fx-text-fill: #1f2433; }

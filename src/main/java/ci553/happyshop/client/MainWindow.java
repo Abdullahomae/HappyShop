@@ -50,7 +50,9 @@ public class MainWindow {
         DASHBOARD("📋", "Order Dashboard", "Order Dashboard",
                 "Live status of every order for customers."),
         WAREHOUSE("🏭", "Warehouse", "Warehouse",
-                "Staff: edit prices and stock, add or delete products.");
+                "Staff: edit prices and stock, add or delete products."),
+        REPORTS("📊", "Reports", "Reports",
+                "Staff: sales summary, best sellers and low-stock alerts.");
 
         final String icon;
         final String navText;
@@ -68,6 +70,7 @@ public class MainWindow {
     private final Stage window;
     private final Map<Page, Parent> pages = new EnumMap<>(Page.class);
     private final Map<Page, Button> navButtons = new EnumMap<>(Page.class);
+    private final Map<Page, Runnable> onShowActions = new EnumMap<>(Page.class); // e.g. refresh data when opened
 
     private final StackPane content = new StackPane();
     private final Label laPageTitle = new Label();
@@ -81,6 +84,12 @@ public class MainWindow {
     /** Registers the root node of a client screen as a page of the main window. */
     public void addPage(Page page, Parent root) {
         pages.put(page, root);
+    }
+
+    /** Registers a page together with an action to run every time the page is opened. */
+    public void addPage(Page page, Parent root, Runnable onShow) {
+        addPage(page, root);
+        onShowActions.put(page, onShow);
     }
 
     public void show() {
@@ -126,6 +135,10 @@ public class MainWindow {
         laPageSubtitle.setText(page.description);
         navButtons.forEach((p, btn) -> btn.getStyleClass().remove("active"));
         navButtons.get(page).getStyleClass().add("active");
+        Runnable onShow = onShowActions.get(page);
+        if (onShow != null) {
+            onShow.run();
+        }
     }
 
     // ------------------------------------------------------------------ sidebar
@@ -138,7 +151,7 @@ public class MainWindow {
         sidebar.getChildren().add(navSection("CUSTOMERS"));
         sidebar.getChildren().addAll(navButton(Page.CUSTOMER), navButton(Page.DASHBOARD));
         sidebar.getChildren().add(navSection("STAFF"));
-        sidebar.getChildren().addAll(navButton(Page.PICKER), navButton(Page.WAREHOUSE));
+        sidebar.getChildren().addAll(navButton(Page.PICKER), navButton(Page.WAREHOUSE), navButton(Page.REPORTS));
 
         Region spacer = new Region();
         VBox.setVgrow(spacer, Priority.ALWAYS);
@@ -190,6 +203,7 @@ public class MainWindow {
         gpScreens.add(screenCard(Page.DASHBOARD), 1, 0);
         gpScreens.add(screenCard(Page.PICKER), 0, 1);
         gpScreens.add(screenCard(Page.WAREHOUSE), 1, 1);
+        gpScreens.add(screenCard(Page.REPORTS), 0, 2);
 
         Label laScreens = new Label("Screens");
         laScreens.getStyleClass().add("card-title");
@@ -255,7 +269,9 @@ public class MainWindow {
                         "Order Dashboard updates live: Ordered → Progressing → Collected."),
                 step("4", "Manage stock",
                         "In Warehouse, search by ID or keyword (e.g. \"tv\"), select a product and Edit or Delete it, "
-                                + "or choose \"Add New Product to Stock\" from the drop-down."));
+                                + "or choose \"Add New Product to Stock\" from the drop-down."),
+                step("5", "Check the reports",
+                        "Reports shows orders, revenue, best sellers and which products are running low."));
         card.getStyleClass().add("card");
         return card;
     }

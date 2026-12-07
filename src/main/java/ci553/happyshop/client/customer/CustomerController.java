@@ -20,7 +20,15 @@ public class CustomerController {
             case "OK & Close":
                 cusModel.closeReceipt();
                 break;
+            case "Remove Selected":
+                cusModel.removeSelectedFromTrolley();
+                break;
         }
+    }
+
+    // Called when the customer picks one product from the keyword search results
+    public void selectSearchMatch(ci553.happyshop.catalogue.Product product) {
+        cusModel.selectSearchMatch(product);
     }
 
 }

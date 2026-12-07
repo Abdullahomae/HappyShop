@@ -35,6 +35,15 @@ public class OrderCounter {
 
     public static int generateOrderId() {
         Path path = StorageLocation.orderCounterPath;
+        try {
+            // Make sure the counter file exists (e.g. on a fresh machine or in a test folder): start at 0
+            if (java.nio.file.Files.notExists(path)) {
+                java.nio.file.Files.createDirectories(path.getParent());
+                java.nio.file.Files.writeString(path, "0");
+            }
+        } catch (IOException e) {
+            System.out.println("Could not create order counter file: " + e.getMessage());
+        }
 
         // Lock and increment the ID
         try (FileChannel channel = FileChannel.open(path, StandardOpenOption.READ, StandardOpenOption.WRITE);
@@ -53,7 +62,7 @@ public class OrderCounter {
 
             //Gets the raw byte array from the buffer so you can convert it to a string or number.
             String content = new String(buffer.array()).trim();
-            int currentId = Integer.parseInt(content);
+            int currentId = content.isEmpty() ? 0 : Integer.parseInt(content);
             int newId = currentId + 1;
 
             channel.position(0); // Move to the start of the file

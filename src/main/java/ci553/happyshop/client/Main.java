@@ -7,6 +7,8 @@ import ci553.happyshop.client.picker.PickerController;
 import ci553.happyshop.client.picker.PickerModel;
 import ci553.happyshop.client.picker.PickerView;
 
+import ci553.happyshop.client.reports.ReportsModel;
+import ci553.happyshop.client.reports.ReportsView;
 import ci553.happyshop.client.warehouse.*;
 import ci553.happyshop.orderManagement.OrderHub;
 import ci553.happyshop.storageAccess.DatabaseRW;
@@ -51,6 +53,8 @@ public class Main extends Application {
         mainWindow.addPage(MainWindow.Page.PICKER, startPickerClient());
         mainWindow.addPage(MainWindow.Page.DASHBOARD, startOrderDashboard());
         mainWindow.addPage(MainWindow.Page.WAREHOUSE, startWarehouseClient());
+        ReportsView reportsView = startReportsClient();
+        mainWindow.addPage(MainWindow.Page.REPORTS, reportsView.createRoot(), reportsView::refresh); // refresh on open
 
         // Initializes the order map for the OrderHub.
         // Must be called after starting observer clients (Order_Dashboard and Picker clients)
@@ -160,6 +164,17 @@ public class Main extends Application {
         historyWindow.warehouseView = view;
         alertSimulator.warehouseView = view;
         return root;
+    }
+
+    /** The Reports GUI - for staff: sales summary, best sellers and low-stock alerts.
+     * Creates the Model and View, links them, and injects the DatabaseRW into the model.
+     */
+    private ReportsView startReportsClient(){
+        ReportsModel model = new ReportsModel(DatabaseRWCreator.createDatabaseRW());
+        ReportsView view = new ReportsView();
+        view.model = model;
+        model.view = view;
+        return view;
     }
 
     // Note: the separate EmergencyExit window is no longer opened at start-up;

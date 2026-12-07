@@ -51,6 +51,7 @@ public class OrderFileManager {
         Path path = dir.resolve(orderFileName); // eg. orders/ordered/12.txt
         if(Files.notExists(path)) {
             try{
+                Files.createDirectories(dir); // the state folder may not exist yet (e.g. fresh test folder)
                 Files.createFile(path);
                 try (BufferedWriter writer = Files.newBufferedWriter(path)) {
                     writer.write(orderDetail);
@@ -76,8 +77,10 @@ public class OrderFileManager {
         if (Files.exists(sourcePath)) {
             try{
                 updateOrderStateAndTime(sourceDir,orderId,newState); //Edit the file to update order state and add time
-                if(!sourceDir.equals(targetDir)) //Move the file only if the source and destination are different
+                if(!sourceDir.equals(targetDir)) { //Move the file only if the source and destination are different
+                    Files.createDirectories(targetDir);
                     Files.move(sourcePath,targetPath);
+                }
                 return true;
             } catch (IOException e) {
                 System.out.println(sourcePath + " update failed");
