@@ -1,0 +1,12 @@
+Order ID: 15 
+State: ORDERED 
+OrderedDateTime: 2026-12-07 12:15:00 
+ProgressingDateTime:  
+CollectedDateTime: 
+Items:
+ 0001    40 inch TV         ( 1) £ 269.00
+ 0004    Watch              ( 1) £  29.99
+ 0010    USB-C Cable        ( 1) £   9.99
+--------------------------------------------
+ Total                               £ 308.98
+

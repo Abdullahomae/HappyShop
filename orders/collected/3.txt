@@ -1,0 +1,10 @@
+Order ID: 3 
+State: COLLECTED 
+OrderedDateTime: 2026-12-02 09:05:00 
+ProgressingDateTime: 2026-12-02 09:30:00 
+CollectedDateTime: 2026-12-02 11:05:00
+Items:
+ 0004    Watch              ( 1) £  29.99
+--------------------------------------------
+ Total                               £  29.99
+

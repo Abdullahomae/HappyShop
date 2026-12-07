@@ -47,6 +47,15 @@ public class Order {
         this.productList = new ArrayList<>(productList);
     }
 
+    // Constructor for an order whose progressing/collected times are already known
+    // (used by SetSampleData to create realistic sample orders).
+    public Order(int orderId, OrderState state, String orderedDateTime, String progressingDateTime,
+                 String collectedDateTime, ArrayList<Product> productList) {
+        this(orderId, state, orderedDateTime, productList);
+        this.progressingDateTime = progressingDateTime == null ? "" : progressingDateTime;
+        this.collectedDateTime = collectedDateTime == null ? "" : collectedDateTime;
+    }
+
     //a set of getter methods
     public int getOrderId() { return orderId;}
     public OrderState getState() { return state; }

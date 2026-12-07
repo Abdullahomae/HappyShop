@@ -7,6 +7,9 @@ A JavaFX project developed in IntelliJ using Maven (JDK 25, JavaFX 25), designed
 After opening the project in IntelliJ:
 - Go to the `systemSetup` package.
 - Run `SetOrderFileSystem` and `SetDatabase` **once only** to set up initial files and database.
+- Optional: run `SetSampleData` (after `SetDatabase`) to load demo data: realistic stock levels (some low / out of
+  stock) and 15 sample orders from the last week (6 collected, 3 being picked, 6 waiting).
+  The project already ships with this sample data loaded.
 
 
 ## 🚀 Running the System
@@ -48,8 +51,11 @@ see the comment in Launcher.java for details.
   the details update live as the order moves Ordered → Progressing → Collected.
 - **Reports page (staff)** – orders by status, total revenue, items sold, best sellers, and low-stock alerts with an
   adjustable stock level.
+- **Sample data** – `SetSampleData` loads 15 realistic orders and stock levels so every screen has data to show.
+- **Fix: resuming an order after a restart** – an order that was being picked when the system closed can now be
+  picked again (previously the picker got an empty screen).
 - Tests now write their orders to `target/test-orders`, so running the tests no longer adds orders to the shop data.
-- Unit tests: `OrganizedTrolleyTest`, `OrganizedCustomerModelTest`, `CustomerFeaturesTest`, `SalesReportTest`, `ReportsModelTest`.
+- Unit tests: `OrganizedTrolleyTest`, `OrganizedCustomerModelTest`, `CustomerFeaturesTest`, `SalesReportTest`, `ReportsModelTest`, `OrderHubResumeTest`.
 
 Command line (JDK 25): `mvn test` and `mvn javafx:run`.
 

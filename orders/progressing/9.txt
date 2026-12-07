@@ -1,0 +1,11 @@
+Order ID: 9 
+State: PROGRESSING 
+OrderedDateTime: 2026-12-06 17:05:00 
+ProgressingDateTime: 2026-12-06 17:30:00 
+CollectedDateTime: 
+Items:
+ 0004    Watch              ( 2) £  59.98
+ 0011    Type C Drive       ( 1) £  10.99
+--------------------------------------------
+ Total                               £  70.97
+

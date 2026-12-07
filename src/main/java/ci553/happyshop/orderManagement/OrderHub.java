@@ -146,6 +146,14 @@ public class OrderHub  {
     // - Updates and relocates the corresponding order file
     // - If the order enters PROGRESSING state, sends order details to the requesting picker
     public void requestOrderStateChange(int orderId, OrderState newState, PickerModel requestingPicker) {
+        // Resuming an order that was already being picked (e.g. the system was restarted while it was in
+        // progress): its state does not change, but the picker still needs the order details to finish it.
+        if (orderMap.get(orderId) == OrderState.PROGRESSING && newState == OrderState.PROGRESSING) {
+            String orderDetail = OrderFileManager.readOrderFile(progressingPath, orderId);
+            requestingPicker.setOrderDetail(orderDetail == null || orderDetail.isEmpty()
+                    ? "No orders found for picking" : orderDetail);
+            return;
+        }
         if(orderMap.containsKey(orderId) && !orderMap.get(orderId).equals(newState)) {
             //update order state and notify all observers
             orderMap.put(orderId, newState);

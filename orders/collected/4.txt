@@ -1,0 +1,12 @@
+Order ID: 4 
+State: COLLECTED 
+OrderedDateTime: 2026-12-02 16:30:00 
+ProgressingDateTime: 2026-12-02 16:55:00 
+CollectedDateTime: 2026-12-02 18:30:00
+Items:
+ 0005    Digital Camera     ( 1) £  89.99
+ 0009    USB3 Drive         ( 2) £  17.98
+ 0010    USB-C Cable        ( 1) £   9.99
+--------------------------------------------
+ Total                               £ 117.96
+

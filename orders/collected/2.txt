@@ -1,0 +1,11 @@
+Order ID: 2 
+State: COLLECTED 
+OrderedDateTime: 2026-12-01 14:40:00 
+ProgressingDateTime: 2026-12-01 15:05:00 
+CollectedDateTime: 2026-12-01 16:40:00
+Items:
+ 0002    DAB Radio          ( 1) £  29.99
+ 0007    USB Drive          ( 3) £  20.97
+--------------------------------------------
+ Total                               £  50.96
+
