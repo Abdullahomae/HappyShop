@@ -38,7 +38,7 @@ see the comment in Launcher.java for details.
 - **Bug fix** – the trolley now stores copies of products, so adding the same search result twice no longer shares/double-counts one object.
 - **Build fix** – removed a stray compile-scope `junit-jupiter-api 6.1.3` dependency that broke `mvn test`.
 - **Single main window** – instead of opening 9 overlapping windows at start-up, `Launcher` opens one window with a
-  navigation sidebar (Home, Customer, Order Dashboard, Order Picker, Warehouse, Shut down). The Home page explains each
+  navigation sidebar (Home, Customer, Order Dashboard, Order Picker, Products, Warehouse, Reports, Shut down). The Home page explains each
   screen and how an order flows through the system. All screens share the same live data.
 - **Consistent, cleaner look** – all screens use one stylesheet (`src/main/resources/happyshop.css`): card layout,
   aligned forms, monospace receipts/order lists. Dialogs (stock removal, warehouse history/errors) open on top of the
@@ -49,13 +49,20 @@ see the comment in Launcher.java for details.
   and remove a selected item with **Remove Selected**.
 - **Order details (Order Dashboard)** – click an order to see its items, total and the time of each status change;
   the details update live as the order moves Ordered → Progressing → Collected.
-- **Reports page (staff)** – orders by status, total revenue, items sold, best sellers, and low-stock alerts with an
-  adjustable stock level.
-- **Sample data** – `SetSampleData` loads 15 realistic orders and stock levels so every screen has data to show.
+- **Customer names** – the customer types their name at checkout (required). The name is saved in the order file,
+  shown on the receipt, next to each order on the Order Dashboard, and in the Reports **Customers** table
+  (orders placed and total spent per customer).
+- **Reports page (staff)** – orders by status, total revenue, items sold, number of customers, a customers table,
+  best sellers, and low-stock alerts with an adjustable stock level.
+- **Products page (staff)** – every product in one table (picture, ID, description, price, stock, status), with a
+  filter box. Select a product to edit its description, price, picture and the number in stock (typed as the real
+  amount), or delete it; **+ Add product** adds a new one. All input is validated.
+- **Sample data** – `SetSampleData` loads 15 realistic orders from 9 named customers and stock levels so every screen has data to show.
 - **Fix: resuming an order after a restart** – an order that was being picked when the system closed can now be
   picked again (previously the picker got an empty screen).
 - Tests now write their orders to `target/test-orders`, so running the tests no longer adds orders to the shop data.
-- Unit tests: `OrganizedTrolleyTest`, `OrganizedCustomerModelTest`, `CustomerFeaturesTest`, `SalesReportTest`, `ReportsModelTest`, `OrderHubResumeTest`.
+- Unit tests: `OrganizedTrolleyTest`, `OrganizedCustomerModelTest`, `CustomerFeaturesTest`, `SalesReportTest`, `ReportsModelTest`, `OrderHubResumeTest`,
+  `OrderHubCustomerTest`, `ProductsModelTest` (40 tests in total).
 
 Command line (JDK 25): `mvn test` and `mvn javafx:run`.
 

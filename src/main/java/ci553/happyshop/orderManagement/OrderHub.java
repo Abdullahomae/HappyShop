@@ -66,6 +66,8 @@ public class OrderHub  {
      * - PickerModels will be notified only of orders in the "ordered" or "progressing" states, filtering out collected orders.
      */
     private ArrayList<OrderDashboard> orderDashboardList = new ArrayList<>();
+    private final Map<Integer, String> customerNames = new java.util.concurrent.ConcurrentHashMap<>();
+               // customer name of each order (cached so dashboards do not re-read order files)
     private ArrayList<PickerModel> pickerModelList = new ArrayList<>();
 
     private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
@@ -83,10 +85,16 @@ public class OrderHub  {
     //Creates a new order using the provided list of products.
     //and also notify PickerModels and orderDashboards
     public Order newOrder(ArrayList<Product> trolley) {
+        return newOrder(trolley, "Guest");
+    }
+
+    //Creates a new order for the named customer (the name is written to the order file)
+    public Order newOrder(ArrayList<Product> trolley, String customerName) {
         int orderId = OrderCounter.generateOrderId(); //get unique orderId
         String orderedDateTime = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
         //make an Order Object: id, Ordered_state, orderedDateTime, and productsList(trolley)
-        Order theOrder = new Order(orderId,OrderState.ORDERED,orderedDateTime,trolley);
+        Order theOrder = new Order(orderId,OrderState.ORDERED,orderedDateTime,trolley,customerName);
+        customerNames.put(orderId, theOrder.getCustomerName());
 
         //write order details to file for the orderId in orderedPath (ie. orders/ordered)
         String orderDetail = theOrder.orderDetails();
@@ -178,6 +186,21 @@ public class OrderHub  {
                requestingPicker.setOrderDetail(""); //Clear detail when order is completed
            }
         }
+    }
+
+    /** The name of the customer who placed the order ("Guest" for orders without a recorded name). */
+    public String getCustomerName(int orderId) {
+        return customerNames.computeIfAbsent(orderId, id -> {
+            String details = getOrderDetails(id);
+            if (details != null) {
+                for (String line : details.split("\\R")) {
+                    if (line.startsWith("Customer:")) {
+                        return line.substring("Customer:".length()).trim();
+                    }
+                }
+            }
+            return "Guest"; // orders created before customer names were recorded
+        });
     }
 
     /**

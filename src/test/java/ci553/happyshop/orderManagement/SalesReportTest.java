@@ -11,6 +11,7 @@ class SalesReportTest {
 
     private static final String ORDER_A = """
             Order ID: 10\s
+            Customer: Sarah Khan\s
             State: ORDERED\s
             OrderedDateTime: 2026-12-06 00:02:19\s
             ProgressingDateTime: \s
@@ -64,5 +65,31 @@ class SalesReportTest {
         SalesReport report = new SalesReport();
         assertEquals(0, report.getTotalOrders());
         assertTrue(report.getBestSellers().isEmpty());
+    }
+
+    private static final String ORDER_C = """
+            Order ID: 12\s
+            Customer: Sarah Khan\s
+            State: ORDERED\s
+            Items:
+             0004    Watch              ( 1) £  29.99
+            --------------------------------------------
+             Total                               £  29.99
+            """;
+
+    @Test
+    void spendingIsTrackedPerCustomer() {
+        SalesReport report = new SalesReport();
+        report.addOrder(OrderState.ORDERED, ORDER_A);   // Sarah Khan, £66.97
+        report.addOrder(OrderState.COLLECTED, ORDER_B); // no customer line (older order): Guest, £20.97
+        report.addOrder(OrderState.ORDERED, ORDER_C);   // Sarah Khan, £29.99
+
+        List<SalesReport.CustomerSales> customers = report.getCustomers();
+        assertEquals(2, customers.size());
+        assertEquals("Sarah Khan", customers.get(0).customerName()); // biggest spender first
+        assertEquals(2, customers.get(0).orders());
+        assertEquals(96.96, customers.get(0).spent(), 0.001);
+        assertEquals("Guest", customers.get(1).customerName());
+        assertEquals(1, customers.get(1).orders());
     }
 }

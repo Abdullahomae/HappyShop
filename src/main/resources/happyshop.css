@@ -213,6 +213,9 @@
 .status-warning     { -fx-background-color: #fdefc8; }
 .status-critical    { -fx-background-color: #fbdcdc; }
 
+.message-ok    { -fx-text-fill: #1e6b3a; -fx-font-weight: bold; }
+.message-error { -fx-text-fill: #a12a2a; -fx-font-weight: bold; }
+
 .table-view {
     -fx-background-radius: 6;
     -fx-border-color: #d0d4de;

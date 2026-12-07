@@ -29,6 +29,7 @@ class OrganizedCustomerModelTest {
     void checkout_removesInsufficientProducts_andShowsNotifier() {
         CustomerModel model = new OrganizedCustomerModel(new FakeDatabaseRW());
         model.cusView = mock(CustomerView.class);
+        when(model.cusView.getCustomerName()).thenReturn("Test Customer");
         RemoveProductNotifier notifier = mock(RemoveProductNotifier.class);
         model.removeProductNotifier = notifier;
 
@@ -49,6 +50,7 @@ class OrganizedCustomerModelTest {
     void checkout_withoutNotifier_fallsBackToSearchResultText() {
         CustomerModel model = new OrganizedCustomerModel(new FakeDatabaseRW());
         model.cusView = mock(CustomerView.class);
+        when(model.cusView.getCustomerName()).thenReturn("Test Customer");
 
         model.getTrolley().addProduct(product("0005", 60));
         model.checkOut();
@@ -62,6 +64,7 @@ class OrganizedCustomerModelTest {
     void cancel_closesNotifierWindow() {
         CustomerModel model = new OrganizedCustomerModel(new FakeDatabaseRW());
         model.cusView = mock(CustomerView.class);
+        when(model.cusView.getCustomerName()).thenReturn("Test Customer");
         RemoveProductNotifier notifier = mock(RemoveProductNotifier.class);
         model.removeProductNotifier = notifier;
 

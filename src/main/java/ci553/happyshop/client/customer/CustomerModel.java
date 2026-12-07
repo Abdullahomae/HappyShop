@@ -211,7 +211,13 @@ public class CustomerModel {
     }
 
     public void checkOut()  {
-        if(!trolley.getProducts().isEmpty()){
+        String customerName = cusView.getCustomerName();
+        customerName = customerName == null ? "" : customerName.trim();
+        if(!trolley.getProducts().isEmpty() && customerName.isEmpty()){
+            // The customer's name is recorded with the order so staff can track who it is for
+            searchResultProductText = "Please enter your name before checking out.";
+        }
+        else if(!trolley.getProducts().isEmpty()){
             // Group the products in the trolley by productId to optimize stock checking
             // Check the database for sufficient stock for all products in the trolley.
             // If any products are insufficient, the update will be rolled back.
@@ -223,15 +229,16 @@ public class CustomerModel {
             if(insufficientProducts.isEmpty()){ // If stock is sufficient for all products
                 //get OrderHub and tell it to make a new Order
                 OrderHub orderHub =OrderHub.getOrderHub();
-                Order theOrder = orderHub.newOrder(trolley.getProducts());
+                Order theOrder = orderHub.newOrder(trolley.getProducts(), customerName);
                 trolley.clear();
                 trolleyContentsText ="";
                 searchResult = null;
                 searchResultProductText ="Thank you for shopping with us.";
                 closeRemoveProductNotifier(); // a previous removal message is no longer relevant
                 receiptContentsText = String.format(
-                        "Order_ID: %s\nOrdered_Date_Time: %s\n%s",
+                        "Order_ID: %s\nCustomer: %s\nOrdered_Date_Time: %s\n%s",
                         theOrder.getOrderId(),
+                        theOrder.getCustomerName(),
                         theOrder.getOrderedDateTime(),
                         ProductListFormatter.buildString(theOrder.getProductList())
                 );

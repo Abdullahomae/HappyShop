@@ -7,6 +7,8 @@ import ci553.happyshop.client.picker.PickerController;
 import ci553.happyshop.client.picker.PickerModel;
 import ci553.happyshop.client.picker.PickerView;
 
+import ci553.happyshop.client.products.ProductsModel;
+import ci553.happyshop.client.products.ProductsView;
 import ci553.happyshop.client.reports.ReportsModel;
 import ci553.happyshop.client.reports.ReportsView;
 import ci553.happyshop.client.warehouse.*;
@@ -53,6 +55,8 @@ public class Main extends Application {
         mainWindow.addPage(MainWindow.Page.PICKER, startPickerClient());
         mainWindow.addPage(MainWindow.Page.DASHBOARD, startOrderDashboard());
         mainWindow.addPage(MainWindow.Page.WAREHOUSE, startWarehouseClient());
+        ProductsView productsView = startProductsClient();
+        mainWindow.addPage(MainWindow.Page.PRODUCTS, productsView.createRoot(), productsView::refresh); // reload on open
         ReportsView reportsView = startReportsClient();
         mainWindow.addPage(MainWindow.Page.REPORTS, reportsView.createRoot(), reportsView::refresh); // refresh on open
 
@@ -174,6 +178,15 @@ public class Main extends Application {
         ReportsView view = new ReportsView();
         view.model = model;
         model.view = view;
+        return view;
+    }
+
+    /** The Products GUI - for staff: all products in one table, with editing of every field.
+     * Creates the Model and View, links them, and injects the DatabaseRW into the model.
+     */
+    private ProductsView startProductsClient(){
+        ProductsView view = new ProductsView();
+        view.model = new ProductsModel(DatabaseRWCreator.createDatabaseRW());
         return view;
     }
 

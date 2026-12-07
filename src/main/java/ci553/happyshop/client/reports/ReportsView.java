@@ -20,6 +20,7 @@ import java.util.List;
  * The Reports screen (staff):
  * - a row of headline figures (orders, revenue, items sold, low-stock products),
  * - a "Best sellers" table built from all orders,
+ * - a "Customers" table (orders placed and total spent per customer name),
  * - a "Low stock" table listing products at or below a chosen stock level.
  *
  * The data is rebuilt when the page is opened and when "Refresh" is clicked.
@@ -38,6 +39,8 @@ public class ReportsView {
     private final Spinner<Integer> spThreshold = new Spinner<>(0, 1000, 10, 5);
     private final TableView<SalesReport.ProductSales> tvBestSellers = new TableView<>();
     private final TableView<Product> tvLowStock = new TableView<>();
+    private final TableView<SalesReport.CustomerSales> tvCustomers = new TableView<>();
+    private final Label laCustomers = statValue();
 
     public Parent createRoot() {
         // ----- toolbar: threshold + refresh
@@ -59,12 +62,17 @@ public class ReportsView {
                 statTile("Orders", laOrders, laOrdersSub),
                 statTile("Revenue", laRevenue, statSubText("from all orders")),
                 statTile("Items sold", laItems, statSubText("across all orders")),
+                statTile("Customers", laCustomers, statSubText("who placed orders")),
                 statTile("Low-stock products", laLowCount, laLowSub));
 
         // ----- tables
         VBox vbBest = tableCard("Best sellers", "Quantity sold across all orders", createBestSellersTable());
         VBox vbLow = tableCard("Low stock", "Products to restock in the Warehouse", createLowStockTable());
-        HBox hbTables = new HBox(16, vbBest, vbLow);
+        VBox vbCustomers = tableCard("Customers", "Orders and spending per customer", createCustomersTable());
+        HBox.setHgrow(vbCustomers, Priority.NEVER); // narrow: three short columns
+        vbCustomers.setPrefWidth(270);
+        vbCustomers.setMinWidth(250);
+        HBox hbTables = new HBox(16, vbCustomers, vbBest, vbLow);
         VBox.setVgrow(hbTables, Priority.ALWAYS);
 
         VBox root = new VBox(16, hbToolbar, hbStats, hbTables);
@@ -87,6 +95,8 @@ public class ReportsView {
         laLowSub.setText("with " + threshold + " or fewer in stock");
         tvBestSellers.getItems().setAll(report.getBestSellers());
         tvLowStock.getItems().setAll(lowStock);
+        tvCustomers.getItems().setAll(report.getCustomers());
+        laCustomers.setText(String.valueOf(report.getCustomers().size()));
         laUpdated.setText("Last updated " + LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss")));
     }
 
@@ -107,9 +117,27 @@ public class ReportsView {
         tvBestSellers.getColumns().addAll(colId, colName, colQty, colRevenue);
         tvBestSellers.setPlaceholder(new Label("No orders yet"));
         tvBestSellers.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
-        colId.setMaxWidth(70);
-        colQty.setMaxWidth(70);
+        colId.setMaxWidth(50);
+        colQty.setMaxWidth(50);
+        colRevenue.setMinWidth(80);
         return tvBestSellers;
+    }
+
+    private TableView<SalesReport.CustomerSales> createCustomersTable() {
+        TableColumn<SalesReport.CustomerSales, String> colName = new TableColumn<>("Customer");
+        colName.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().customerName()));
+        TableColumn<SalesReport.CustomerSales, Integer> colOrders = new TableColumn<>("Orders");
+        colOrders.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().orders()));
+        TableColumn<SalesReport.CustomerSales, String> colSpent = new TableColumn<>("Spent");
+        colSpent.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(String.format("£%,.2f", c.getValue().spent())));
+        rightAlign(colOrders);
+        rightAlign(colSpent);
+
+        tvCustomers.getColumns().addAll(colName, colOrders, colSpent);
+        tvCustomers.setPlaceholder(new Label("No orders yet"));
+        tvCustomers.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+        colOrders.setMaxWidth(70);
+        return tvCustomers;
     }
 
     private TableView<Product> createLowStockTable() {
@@ -117,7 +145,7 @@ public class ReportsView {
         colId.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().getProductId()));
         TableColumn<Product, String> colName = new TableColumn<>("Product");
         colName.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().getProductDescription()));
-        TableColumn<Product, Integer> colStock = new TableColumn<>("In stock");
+        TableColumn<Product, Integer> colStock = new TableColumn<>("Stock");
         colStock.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().getStockQuantity()));
         rightAlign(colStock);
         TableColumn<Product, Integer> colStatus = new TableColumn<>("Status");
@@ -140,8 +168,9 @@ public class ReportsView {
         tvLowStock.getColumns().addAll(colId, colName, colStock, colStatus);
         tvLowStock.setPlaceholder(new Label("No products at or below this stock level"));
         tvLowStock.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
-        colId.setMaxWidth(70);
-        colStock.setMaxWidth(80);
+        colId.setMaxWidth(50);
+        colStock.setMaxWidth(65);
+        colStatus.setMinWidth(118);
         return tvLowStock;
     }
 

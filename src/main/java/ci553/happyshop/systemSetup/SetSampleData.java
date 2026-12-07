@@ -55,27 +55,27 @@ public class SetSampleData {
             Map.entry("0012", 37));  // San USB Drive
 
     /**
-     * The sample orders: state, ordered (days ago, hour, minute), and items as "productId x quantity".
+     * The sample orders: customer name, state, ordered (days ago, hour, minute), and items as "productId x quantity".
      * Progressing/collected times are a little after the ordered time.
      */
-    private record SampleOrder(OrderState state, int daysAgo, int hour, int minute, String... items) { }
+    private record SampleOrder(String customer, OrderState state, int daysAgo, int hour, int minute, String... items) { }
 
     private static final SampleOrder[] ORDERS = {
-            new SampleOrder(OrderState.COLLECTED, 7, 10, 15, "0001x1", "0010x2"),
-            new SampleOrder(OrderState.COLLECTED, 6, 14, 40, "0002x1", "0007x3"),
-            new SampleOrder(OrderState.COLLECTED, 5, 9, 5, "0004x1"),
-            new SampleOrder(OrderState.COLLECTED, 5, 16, 30, "0005x1", "0009x2", "0010x1"),
-            new SampleOrder(OrderState.COLLECTED, 4, 11, 20, "0003x2", "0012x1"),
-            new SampleOrder(OrderState.COLLECTED, 3, 13, 55, "0006x1", "0007x2"),
-            new SampleOrder(OrderState.PROGRESSING, 2, 10, 10, "0001x1", "0002x1"),
-            new SampleOrder(OrderState.PROGRESSING, 1, 15, 45, "0008x4"),
-            new SampleOrder(OrderState.PROGRESSING, 1, 17, 5, "0004x2", "0011x1"),
-            new SampleOrder(OrderState.ORDERED, 0, 9, 12, "0003x1", "0010x3"),
-            new SampleOrder(OrderState.ORDERED, 0, 9, 48, "0005x1"),
-            new SampleOrder(OrderState.ORDERED, 0, 10, 30, "0007x5", "0008x2", "0012x2"),
-            new SampleOrder(OrderState.ORDERED, 0, 11, 2, "0002x2"),
-            new SampleOrder(OrderState.ORDERED, 0, 11, 40, "0009x1", "0011x2"),
-            new SampleOrder(OrderState.ORDERED, 0, 12, 15, "0001x1", "0004x1", "0010x1")
+            new SampleOrder("Sarah Khan", OrderState.COLLECTED, 7, 10, 15, "0001x1", "0010x2"),
+            new SampleOrder("James Wilson", OrderState.COLLECTED, 6, 14, 40, "0002x1", "0007x3"),
+            new SampleOrder("Aisha Patel", OrderState.COLLECTED, 5, 9, 5, "0004x1"),
+            new SampleOrder("Tom Bennett", OrderState.COLLECTED, 5, 16, 30, "0005x1", "0009x2", "0010x1"),
+            new SampleOrder("Sarah Khan", OrderState.COLLECTED, 4, 11, 20, "0003x2", "0012x1"),
+            new SampleOrder("Emily Clarke", OrderState.COLLECTED, 3, 13, 55, "0006x1", "0007x2"),
+            new SampleOrder("James Wilson", OrderState.PROGRESSING, 2, 10, 10, "0001x1", "0002x1"),
+            new SampleOrder("Omar Hussain", OrderState.PROGRESSING, 1, 15, 45, "0008x4"),
+            new SampleOrder("Lucy Evans", OrderState.PROGRESSING, 1, 17, 5, "0004x2", "0011x1"),
+            new SampleOrder("Sarah Khan", OrderState.ORDERED, 0, 9, 12, "0003x1", "0010x3"),
+            new SampleOrder("Daniel Okafor", OrderState.ORDERED, 0, 9, 48, "0005x1"),
+            new SampleOrder("Aisha Patel", OrderState.ORDERED, 0, 10, 30, "0007x5", "0008x2", "0012x2"),
+            new SampleOrder("Tom Bennett", OrderState.ORDERED, 0, 11, 2, "0002x2"),
+            new SampleOrder("Hannah Moore", OrderState.ORDERED, 0, 11, 40, "0009x1", "0011x2"),
+            new SampleOrder("James Wilson", OrderState.ORDERED, 0, 12, 15, "0001x1", "0004x1", "0010x1")
     };
 
     public static void main(String[] args) throws IOException, SQLException {
@@ -138,7 +138,8 @@ public class SetSampleData {
             String collected = sample.state() == OrderState.COLLECTED
                     ? ordered.plusHours(2).format(FORMAT) : "";
 
-            Order order = new Order(orderId, sample.state(), ordered.format(FORMAT), progressing, collected, products);
+            Order order = new Order(orderId, sample.state(), ordered.format(FORMAT), progressing, collected, products,
+                    sample.customer());
             OrderFileManager.createOrderFile(folderFor(sample.state()), orderId, order.orderDetails());
         }
 

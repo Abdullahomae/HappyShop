@@ -161,11 +161,14 @@ public class OrderDashboard {
             OrderState state = orderMap.get(orderId);
             Label laId = new Label("Order #" + orderId);
             laId.setStyle("-fx-font-weight: bold;");
+            Label laCustomer = new Label(OrderHub.getOrderHub().getCustomerName(orderId));
+            laCustomer.getStyleClass().add("muted");
+            VBox vbText = new VBox(1, laId, laCustomer);
             Region spacer = new Region();
             HBox.setHgrow(spacer, Priority.ALWAYS);
             Label laState = new Label(state == null ? "" : state.toString());
             laState.getStyleClass().addAll("status-badge", state == null ? "" : "status-" + state.name().toLowerCase());
-            HBox row = new HBox(8, laId, spacer, laState);
+            HBox row = new HBox(8, vbText, spacer, laState);
             row.setAlignment(Pos.CENTER_LEFT);
             setText(null);
             setGraphic(row);

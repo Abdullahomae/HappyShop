@@ -50,6 +50,7 @@ public class CustomerView  {
     private ListView<Product> lvTrolley; //in trolley Page, one line per product
     private Label laTrolleyTotal; //in trolley Page
     private Spinner<Integer> spQuantity; //quantity to add to the trolley
+    private TextField tfCustomerName; //name of the customer, recorded with the order at checkout
     private ListView<Product> lvMatches; //products found by a keyword search
     private TextArea taReceipt;//in receipt page
 
@@ -210,10 +211,18 @@ public class CustomerView  {
         HBox hbTotal = new HBox(10, laTrolleyTotal, spacer, btnRemove);
         hbTotal.setAlignment(Pos.CENTER_LEFT);
 
+        Label laName = new Label("Your name");
+        laName.getStyleClass().add("field-label");
+        tfCustomerName = new TextField();
+        tfCustomerName.setPromptText("Required to check out, e.g. Sarah Khan");
+        HBox.setHgrow(tfCustomerName, Priority.ALWAYS);
+        HBox hbName = new HBox(10, laName, tfCustomerName);
+        hbName.setAlignment(Pos.CENTER_LEFT);
+
         HBox hbBtns = new HBox(10, btnCancel, btnCheckout);
         hbBtns.setAlignment(Pos.CENTER_RIGHT);
 
-        vbTrolleyPage = new VBox(14, laPageTitle, lvTrolley, hbTotal, hbBtns);
+        vbTrolleyPage = new VBox(14, laPageTitle, lvTrolley, hbTotal, new Separator(), hbName, hbBtns);
         vbTrolleyPage.getStyleClass().add("card");
         return vbTrolleyPage;
     }
@@ -247,6 +256,7 @@ public class CustomerView  {
         }
         if(action.equals("OK & Close")){
             showTrolleyOrReceiptPage(vbTrolleyPage);
+            tfCustomerName.clear(); // ready for the next customer
         }
         cusController.doAction(action);
     }
@@ -269,6 +279,11 @@ public class CustomerView  {
         if (!lvMatches.getItems().equals(matches)) { // keep the current selection if nothing changed
             lvMatches.getItems().setAll(matches);
         }
+    }
+
+    /** Name entered by the customer (recorded with the order at checkout). */
+    public String getCustomerName() {
+        return tfCustomerName.getText();
     }
 
     // Quantity chosen by the customer for "Add to Trolley"

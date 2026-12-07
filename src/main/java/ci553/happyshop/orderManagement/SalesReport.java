@@ -33,12 +33,16 @@ public class SalesReport {
     /** Sales of one product across all orders. */
     public record ProductSales(String productId, String description, int quantity, double revenue) { }
 
+    /** Orders and spending of one customer across all orders. */
+    public record CustomerSales(String customerName, int orders, double spent) { }
+
     // " 0002    DAB Radio          ( 1) £  29.99"  -> id, description, quantity, line total
     private static final Pattern ITEM_LINE =
             Pattern.compile("^\\s*(\\d{4})\\s+(.*?)\\s*\\(\\s*(\\d+)\\)\\s*£\\s*([\\d.]+)\\s*$");
 
     private final Map<OrderState, Integer> ordersByState = new EnumMap<>(OrderState.class);
     private final Map<String, ProductSales> salesByProduct = new LinkedHashMap<>();
+    private final Map<String, CustomerSales> salesByCustomer = new LinkedHashMap<>();
     private double totalRevenue;
     private int itemsSold;
 
@@ -71,7 +75,13 @@ public class SalesReport {
     /** Adds one order (the text of its order file) in the given state to the report. */
     public void addOrder(OrderState state, String orderText) {
         ordersByState.merge(state, 1, Integer::sum);
+        String customer = "Guest"; // orders created before customer names were recorded
+        double orderTotal = 0;
         for (String line : orderText.split("\\R")) {
+            if (line.startsWith("Customer:")) {
+                String name = line.substring("Customer:".length()).trim();
+                customer = name.isEmpty() ? customer : name;
+            }
             Matcher m = ITEM_LINE.matcher(line);
             if (m.matches()) {
                 String id = m.group(1);
@@ -83,8 +93,21 @@ public class SalesReport {
                         : new ProductSales(id, old.description(), old.quantity() + quantity, old.revenue() + lineTotal));
                 totalRevenue += lineTotal;
                 itemsSold += quantity;
+                orderTotal += lineTotal;
             }
         }
+        CustomerSales old = salesByCustomer.get(customer);
+        salesByCustomer.put(customer, old == null
+                ? new CustomerSales(customer, 1, orderTotal)
+                : new CustomerSales(customer, old.orders() + 1, old.spent() + orderTotal));
+    }
+
+    /** Customers ordered by total spent (then number of orders), biggest spenders first. */
+    public List<CustomerSales> getCustomers() {
+        List<CustomerSales> list = new ArrayList<>(salesByCustomer.values());
+        list.sort(Comparator.comparingDouble(CustomerSales::spent).reversed()
+                .thenComparing(Comparator.comparingInt(CustomerSales::orders).reversed()));
+        return list;
     }
 
     public int getOrderCount(OrderState state) {

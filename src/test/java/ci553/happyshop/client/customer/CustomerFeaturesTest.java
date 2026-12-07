@@ -29,6 +29,7 @@ class CustomerFeaturesTest {
         db = mock(DatabaseRW.class);
         model = new OrganizedCustomerModel(db);
         model.cusView = mock(CustomerView.class);
+        when(model.cusView.getCustomerName()).thenReturn("Test Customer");
     }
 
     @Test
@@ -105,5 +106,18 @@ class CustomerFeaturesTest {
 
         model.removeFromTrolley(5); // invalid position: nothing removed
         assertEquals(1, model.getTrolley().getProducts().size());
+    }
+
+    @Test
+    void checkOut_withoutAName_isRejectedAndTrolleyKept() {
+        when(model.cusView.getCustomerName()).thenReturn("   ");
+        model.selectSearchMatch(product("0002", "DAB Radio", 5));
+        model.addToTrolley(1);
+
+        model.checkOut();
+
+        assertEquals("Please enter your name before checking out.", model.getSearchResultProductText());
+        assertFalse(model.getTrolley().isEmpty(), "the trolley is kept so the customer can add their name");
+        verify(db, never()).purchaseStocks(any());
     }
 }

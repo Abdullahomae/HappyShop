@@ -15,6 +15,7 @@ import java.util.ArrayList;
  *
  * An order file example:
  * Order ID: 10
+ * Customer: Sarah Khan
  * State: Ordered
  * OrderedDateTime: 2025-05-03 16:52:24
  * ProgressingDateTime:
@@ -37,6 +38,7 @@ public class Order {
     private String progressingDateTime="";
     private String collectedDateTime="";
     private ArrayList<Product> productList; //Trolley
+    private String customerName = "Guest"; // name the customer gave at checkout
 
     // Constructor used by OrderHub to create a new order for a customer.
     // Initializes the order with an ID, state, order date/time, and a list of ordered products.
@@ -50,13 +52,23 @@ public class Order {
     // Constructor for an order whose progressing/collected times are already known
     // (used by SetSampleData to create realistic sample orders).
     public Order(int orderId, OrderState state, String orderedDateTime, String progressingDateTime,
-                 String collectedDateTime, ArrayList<Product> productList) {
-        this(orderId, state, orderedDateTime, productList);
+                 String collectedDateTime, ArrayList<Product> productList, String customerName) {
+        this(orderId, state, orderedDateTime, productList, customerName);
         this.progressingDateTime = progressingDateTime == null ? "" : progressingDateTime;
         this.collectedDateTime = collectedDateTime == null ? "" : collectedDateTime;
     }
 
+    // Constructor used by OrderHub when a named customer checks out.
+    public Order(int orderId, OrderState state, String orderedDateTime, ArrayList<Product> productList,
+                 String customerName) {
+        this(orderId, state, orderedDateTime, productList);
+        if (customerName != null && !customerName.isBlank()) {
+            this.customerName = customerName.trim();
+        }
+    }
+
     //a set of getter methods
+    public String getCustomerName() { return customerName; }
     public int getOrderId() { return orderId;}
     public OrderState getState() { return state; }
     public String getOrderedDateTime(){ return orderedDateTime; }
@@ -73,12 +85,14 @@ public class Order {
      */
     public String orderDetails() {
         return String.format("Order ID: %s \n" +
+                        "Customer: %s \n" +
                         "State: %s \n" +
                         "OrderedDateTime: %s \n" +
                         "ProgressingDateTime: %s \n" +
                         "CollectedDateTime: %s\n" +
                         "Items:\n%s",
                 orderId,
+                customerName,
                 state,
                 orderedDateTime,
                 progressingDateTime,

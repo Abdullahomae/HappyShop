@@ -49,6 +49,8 @@ public class MainWindow {
                 "Staff: pick the next order and mark it collected."),
         DASHBOARD("📋", "Order Dashboard", "Order Dashboard",
                 "Live status of every order for customers."),
+        PRODUCTS("☰", "Products", "Products",
+                "Staff: every product in one table – edit price, stock and image."),
         WAREHOUSE("🏭", "Warehouse", "Warehouse",
                 "Staff: edit prices and stock, add or delete products."),
         REPORTS("📊", "Reports", "Reports",
@@ -151,7 +153,8 @@ public class MainWindow {
         sidebar.getChildren().add(navSection("CUSTOMERS"));
         sidebar.getChildren().addAll(navButton(Page.CUSTOMER), navButton(Page.DASHBOARD));
         sidebar.getChildren().add(navSection("STAFF"));
-        sidebar.getChildren().addAll(navButton(Page.PICKER), navButton(Page.WAREHOUSE), navButton(Page.REPORTS));
+        sidebar.getChildren().addAll(navButton(Page.PICKER), navButton(Page.PRODUCTS),
+                navButton(Page.WAREHOUSE), navButton(Page.REPORTS));
 
         Region spacer = new Region();
         VBox.setVgrow(spacer, Priority.ALWAYS);
@@ -203,7 +206,8 @@ public class MainWindow {
         gpScreens.add(screenCard(Page.DASHBOARD), 1, 0);
         gpScreens.add(screenCard(Page.PICKER), 0, 1);
         gpScreens.add(screenCard(Page.WAREHOUSE), 1, 1);
-        gpScreens.add(screenCard(Page.REPORTS), 0, 2);
+        gpScreens.add(screenCard(Page.PRODUCTS), 0, 2);
+        gpScreens.add(screenCard(Page.REPORTS), 1, 2);
 
         Label laScreens = new Label("Screens");
         laScreens.getStyleClass().add("card-title");
